@@ -1,0 +1,11 @@
+{
+  "Author": "SyncFlow",
+  "Name": "SyncFlow · 模组分流",
+  "InternalName": "SyncFlow",
+  "AssemblyVersion": "0.3.1.0",
+  "Punchline": "将 Lightless 3.3.3.0 / 3.3.3.1 的并发直链下载分配给多个出口（支持节点保存与 WebUI）。",
+  "Description": "输入 /syncflow。支持 Lightless 3.3.3.0 / 3.3.3.1，支持订阅与节点持久化保存、粘贴导入、单节点增删，以及可选开启本地 WebUI（127.0.0.1）在浏览器中可视化管理。",
+  "ApplicableVersion": "any",
+  "DalamudApiLevel": 15,
+  "Tags": ["network", "diagnostics"]
+}

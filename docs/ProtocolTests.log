@@ -1,0 +1,22 @@
+=== RUN   TestFormats
+    main_test.go:40: adapter ss
+    main_test.go:40: adapter vless
+    main_test.go:40: adapter tuic
+    main_test.go:40: adapter trojan
+    main_test.go:40: adapter vmess
+    main_test.go:40: adapter hysteria2
+    main_test.go:40: adapter anytls
+    main_test.go:40: adapter ss
+    main_test.go:40: adapter vless
+    main_test.go:40: adapter tuic
+    main_test.go:40: adapter trojan
+    main_test.go:40: adapter vmess
+    main_test.go:40: adapter hysteria2
+    main_test.go:40: adapter anytls
+--- PASS: TestFormats (0.01s)
+=== RUN   TestLines
+--- PASS: TestLines (0.00s)
+=== RUN   TestValidation
+--- PASS: TestValidation (0.00s)
+PASS
+ok  	syncflow.local/check	0.023s

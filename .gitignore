@@ -1,0 +1,12 @@
+bin/
+obj/
+dist/
+engine/vendor/
+*.bak
+*.tmp
+*.user
+*.suo
+.vs/
+.vscode/
+subscriptions.json
+SyncFlow.Check.exe

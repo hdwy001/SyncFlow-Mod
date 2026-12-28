@@ -1,0 +1,7 @@
+Version: 3.3.3.0
+Interop/Ipc/IpcProvider.cs:51 _ipcRegisters.Add(RegisterFunc<string, IGameObject, bool>("LightlessSync.LoadMcdf", LoadMcdf));
+Interop/Ipc/IpcProvider.cs:52 _ipcRegisters.Add(RegisterFunc<string, IGameObject, Task<bool>>("LightlessSync.LoadMcdfAsync", LoadMcdfAsync));
+Interop/Ipc/IpcProvider.cs:53 _ipcRegisters.Add(RegisterFunc("LightlessSync.GetHandledAddresses", GetHandledAddresses));
+Interop/Ipc/IpcProvider.cs:125 var provider = _pi.GetIpcProvider<List<nint>>(label);
+Interop/Ipc/IpcProvider.cs:132 var provider = _pi.GetIpcProvider<T1, T2, TRet>(label);
+Text search only. Verify each result and the installed build. No adapter is enabled.

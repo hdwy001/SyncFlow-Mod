@@ -1,0 +1,31 @@
+SyncFlow 0.3.1-Mod（国服 CN 兼容优化版） /  多节点并行下载
+Windows x64  ·  卫月 API 15  ·  支持 Lightless Sync 3.3.3.0 / 3.3.3.1 稳定版
+
+先看这里
+1. 本包仅含 SyncFlow 国服版（CN），不包含 LightlessSync。不开启分流时游戏仍使用原版网络。
+2. 在原版 SyncFlow 0.3.0 基础上新增：
+   - 兼容 LightlessSync 3.3.3.0 与 3.3.3.1 官方稳定版（保留原版运行期安全校验）；
+   - 订阅链接、粘贴节点、勾选状态与删除记录全部自动持久化保存，重启游戏自动恢复；
+   - 支持直接粘贴 vless:// / vmess:// / trojan:// / ss:// / hy2:// 多行文本或 Base64 / Clash YAML；
+   - 支持保存多个订阅分组、一键刷新订阅、单个节点删除/恢复、整组删除；
+   - 新增可选本地 WebUI（仅监听 127.0.0.1，默认端口 17890），可在浏览器中搜索、勾选、新增、删除节点并实时查看分流统计。
+3. 不改动磁盘上的 Lightless DLL，不改系统代理，不读取游戏角色数据；WebUI 仅在手动开启时监听本机回环 127.0.0.1。
+
+一  安装或替换
+1. 升级前先在游戏内停用旧版 SyncFlow（若之前装过 0.1.0 等旧开发插件路径，请一并移除避免 /syncflow 命令冲突）。
+2. 将压缩包解压到 Windows 本地固定目录（不要放进 Lightless 目录）。
+3. 保持 CN 文件夹内的 SyncFlow.dll、SyncFlow.json、SyncFlow.Check.exe 三个文件在同一目录。不要手动双击 SyncFlow.Check.exe。
+4. 游戏聊天框输入 /xlsettings → 实验性功能 → 开发插件位置，填写 CN\SyncFlow.dll 的完整路径，点加号保存。
+5. 游戏聊天框输入 /xlplugins → 开发工具 → 已安装开发插件，启用 SyncFlow。无需管理员权限。
+
+二  使用与 WebUI 管理
+1. Lightless 设置 → 传输设置（Transfer Settings）：开启 Lightspeed 下载，将最大并行下载数调至至少 2（建议 4~6），建议开启“优先下载 XUBC7 纹理”。
+2. 游戏聊天框输入 /syncflow 打开插件窗口：
+   - 可直接在游戏内导入 HTTPS 订阅、点击“粘贴节点”导入原始节点、或展开“手填 HTTP / SOCKS5”；
+   - 更推荐点击顶部“开启 WebUI” → “浏览器打开”（默认 http://127.0.0.1:17890/），在浏览器中更方便地搜索、勾选、新增、刷新与删除节点，也可直接在网页上开启/停止分流。
+3. 代理节点最多同时勾选 5 个，另可勾选“加入直连”凑成最多 6 条线路（至少需要 2 条线路才能开启分流）。
+4. 修改勾选、新增或删除节点前，请先点击“停止并恢复原版”。
+5. 所有已保存的订阅与节点数据保存在：%APPDATA%\XIVLauncherCN\pluginConfigs\SyncFlow\subscriptions.json（分发本压缩包时不包含任何个人订阅数据）。
+
+三  开源许可
+本插件及随包组件基于 SyncFlow 0.3.0 与 Mihomo v1.19.36，遵循 GPL-3.0-only 许可协议，详见同目录 LICENSE 与 ThirdPartyNotices.txt。
