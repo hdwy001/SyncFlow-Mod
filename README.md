@@ -2,7 +2,12 @@
 
 基于原版 **SyncFlow 0.3.0** 的 FFXIV（卫月 Dalamud API 15）多节点并行模组分流插件增强版，面向国服（CN）与 **LightlessSync 3.3.3.0 / 3.3.3.1** 稳定版优化。
 
-> 📦 **直接下载安装包**：请前往右侧 **[Releases](../../releases/latest)** 下载 `SyncFlow-0.3.1-Mod-CN-Windows-x64.zip`
+> 🔌 **卫月自定义插件库链接（推荐直接添加安装）**：
+> ```text
+> https://raw.githubusercontent.com/hdwy001/SyncFlow-Mod/main/pluginmaster.json
+> ```
+>
+> 📦 **手动下载压缩包**：请前往右侧 **[Releases](../../releases/latest)** 下载 `SyncFlow-0.3.1-Mod-CN-Windows-x64.zip`
 
 ---
 
