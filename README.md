@@ -1,66 +1,46 @@
-# SyncFlow-Mod (v0.3.1-Mod)
+<p align="center"><img src="assets/icon.png" width="96" height="96" alt="SyncFlow 双向水晶箭头"></p>
 
-基于原版 **SyncFlow 0.3.0** 的 FFXIV（卫月 Dalamud API 15）多节点并行模组分流插件增强版，面向国服（CN）与 **LightlessSync 3.3.3.0 / 3.3.3.1** 稳定版优化。
+<h1 align="center">SyncFlow-Mod</h1>
 
-> 🔌 **卫月自定义插件库链接（推荐直接添加安装）**：
-> ```text
-> https://raw.githubusercontent.com/hdwy001/SyncFlow-Mod/main/pluginmaster.json
-> ```
->
-> 📦 **手动下载压缩包**：请前往右侧 **[Releases](../../releases/latest)** 下载 `SyncFlow-0.3.1-Mod-CN-Windows-x64.zip`
+<p align="center">Lightless 模组并行下载 · 卫月 API 15 · Windows x64</p>
 
----
+当多份模组同时下载时，SyncFlow 将新文件分给不同线路。你可以让两条普通线路分担下载，也可以把直连加进来。单个文件不会拆分，节点共用同一个出口时，实际速度可能没有变化。
 
-## 主要新增与优化
+## 获取插件
 
-1. **兼容 LightlessSync 3.3.3.0 / 3.3.3.1**
-   - 经 .NET 元数据验证 `LightlessSync 3.3.3.1`（MVID `8992dc8b-852e-4a6d-be74-5160de996d0d`）与 `3.3.3.0` 内部托管结构完全一致；
-   - 在 `LightlessBridge.cs` 中同时白名单放行 `3.3.3.0` 与 `3.3.3.1`，并完整保留所有运行期 `SocketsHttpHandler` 安全校验。
-2. **订阅与节点持久化自动保存**
-   - 所有导入的订阅分组、订阅链接、解析后的节点清单、勾选状态、单节点删除记录与手填 HTTP/SOCKS5 代理列表均自动保存至 `%APPDATA%\XIVLauncherCN\pluginConfigs\SyncFlow\subscriptions.json` 与卫月插件配置；
-   - 重启游戏或重载插件自动恢复，无需反复导入；支持一键刷新订阅并保留原勾选的同名节点。
-3. **支持多种节点导入与单节点增删**
-   - 支持 **HTTPS 订阅链接**（Clash / Mihomo YAML、Base64、URI）；
-   - 支持 **直接粘贴原始节点文本**（单条/多条 `vless://`、`vmess://`、`trojan://`、`ss://`、`hy2://`、Base64 或 Clash YAML）；
-   - 支持 **手填 HTTP / SOCKS5 代理**（最多保存 20 个）；
-   - 支持单个节点删除/恢复、整组删除与清空勾选。
-4. **内置本地 WebUI（仅监听 `127.0.0.1`）**
-   - 在游戏内 SyncFlow 顶部点击 **「开启 WebUI」→「浏览器打开」**（默认 `http://127.0.0.1:17890/`，端口冲突自动顺延）；
-   - 无需管理员权限（纯托管 `TcpListener` 实现，严格校验本机 `Origin`）；
-   - 可在浏览器中关键词实时搜索筛选、勾选、导入/粘贴/新增/删除节点，并直接开启/停止分流与实时查看每条线路并发和流量统计。
+- **主分支为 0.4.0-Mod 实验版**，合并了下载兼容检查、IPv6、订阅分组、手填节点和本地 WebUI。
+- [已发布版本](../../releases/latest)以 [pluginmaster.json](pluginmaster.json) 中的版本和下载地址为准。合并源码不会自动更新安装包。
+- 使用自定义插件库时，在卫月设置中添加以下地址。若已经手动装了开发版，请避免重复加载。
 
----
-
-## 快速安装（国服 CN）
-
-1. 从 [Releases](../../releases/latest) 下载 `SyncFlow-0.3.1-Mod-CN-Windows-x64.zip` 并解压到本地固定目录（不要放进 Lightless 目录）。
-2. 确保 `CN/` 目录下同时包含 `SyncFlow.dll`、`SyncFlow.json`、`SyncFlow.Check.exe` 三个文件。
-3. 游戏内输入 `/xlsettings` → **实验性功能 → 开发插件位置**，添加 `CN\SyncFlow.dll` 的完整路径并保存（如之前挂过旧版 SyncFlow 开发路径请先移除）。
-4. 游戏内输入 `/xlplugins` → **开发工具 → 已安装开发插件**，启用 **SyncFlow · 模组分流**。
-5. 在 Lightless 设置 → **传输设置** 中开启 **Lightspeed 下载**，将**最大并行下载数**设为至少 `2`（推荐 `4~6`），推荐开启 **优先下载 XUBC7 纹理**。
-6. 游戏内输入 `/syncflow` 打开插件窗口即可使用。
-
----
-
-## 从源码构建
-
-需要 **.NET 10 SDK** 与本地卫月（Dalamud API 15）依赖目录（包含 `Dalamud.dll`、`Dalamud.Bindings.ImGui.dll`、`InteropGenerator.Runtime.dll`）：
-
-```powershell
-$env:DALAMUD_HOME = "$env:APPDATA\XIVLauncherCN\addon\Hooks\dev"
-dotnet build src/SyncFlow/SyncFlow.csproj -t:Rebuild -c Release -o dist/CN
+```text
+https://raw.githubusercontent.com/hdwy001/SyncFlow-Mod/main/pluginmaster.json
 ```
 
-运行核心单测：
+## 开始使用
 
-```powershell
-dotnet run --project tests/CoreChecks.csproj -c Release
-```
+1. 在 Lightless 打开 Lightspeed downloads，把最大并行下载数设为至少 2。初次建议 3 或 4。
+2. 游戏内输入 `/syncflow`。导入 Clash / Mihomo HTTPS 订阅、粘贴节点文本，或手填 HTTP / SOCKS5。也可点“开启 WebUI”和“浏览器打开”进行管理。
+3. 勾选两条普通线路，点“开启分流”。最多同时选 5 个代理，另可加入直连。已有的传输会沿用原路径。
+4. 在多人同时加载未缓存文件时，观察“峰值同时使用”和各线路“已读 MiB”。峰值至少为 2 且两条线路都有流量，说明多条线路参与了下载。
 
-> Go 引擎位于 `engine/`（基于 Mihomo v1.19.36，未包含 `vendor/` 目录；构建 `SyncFlow.Check.exe` 后请按 `build.sh` 同步更新 `src/SyncFlow/EngineHash.cs` 中的 SHA-256）。
+## 0.4.0 的兼容范围
 
----
+| 项目 | 行为 |
+| --- | --- |
+| Lightless 3.x 更新 | 每次开启时核对下载逻辑和实际对象。兼容的小更新可沿用现有插件。重载后需要再次手动开启。 |
+| 已检查的构建 | 使用 3.3.3.0 和 3.3.3.7 的发布程序集做了本地桥接测试。沿用 0.3.1-Mod 对指定 3.3.3.1 构建的匹配规则，本次未复测该构建。 |
+| IPv6 | 支持 IPv6 节点、双栈域名和符合条件的 HTTPS IPv6 直链。手填示例为 `socks5://[2001:db8::10]:1080`，请换成自己的地址。 |
+| 请求范围 | 仅分配符合特征的匿名 HTTPS 文件直链。登录、上传、续传、排队等走原路径。不会修改 Lightless DLL 或系统代理。 |
+| 异常 | 未知下载逻辑不启用。分流出错后新请求走原路径，失败请求由原版决定是否重试。 |
 
-## 开源许可与致谢
+### 订阅和隐私
 
-本项目基于上游 **SyncFlow 0.3.0** 与 **Mihomo v1.19.36** 修改，遵循 **GPL-3.0-only** 开源协议，详见 [LICENSE](LICENSE) 与 [ThirdPartyNotices.txt](ThirdPartyNotices.txt)。
+新导入的订阅或粘贴内容默认只供本次使用。勾选保存会把这一组的链接、节点数据及其中的凭据**明文写入本机**的 `subscriptions.json`，请勿分享此文件。原有已保存分组会保留。手填代理仅保存地址和选择，用户名和密码只在本次会话使用。可选 WebUI 仅监听本机 IPv4 回环地址，默认为 127.0.0.1 端口 17890，端口被占用时会顺延。页头及标签页图标随 DLL 提供。
+
+## 构建与验证
+
+[使用说明](docs/使用说明.txt) · [兼容判断、构建与测试](docs/Compatibility.md) · [本地传输记录](docs/BridgeChecks.log) · [WebUI 检查](docs/WebChecks.log)
+
+构建需要 .NET 10 SDK、Go 1.25.5 和对应的卫月依赖。Git 仓库不含 vendor，首次构建需下载 Go 依赖。源码压缩包附带 vendor。国服和国际服都已编译，本地测试未启动游戏或连接真实模组服务器，公网 IPv6 和晚高峰性能仍需实机验证。
+
+基于 SyncFlow 与 Mihomo v1.19.36，遵循 [GPL-3.0-only](LICENSE)。参见 [第三方声明](ThirdPartyNotices.txt)。

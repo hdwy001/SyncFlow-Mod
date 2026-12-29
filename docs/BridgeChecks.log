@@ -1,109 +1,715 @@
+PASS synthetic assembly version / unrelated UI change kept profile, HTTP change differed, unknown profiles refused
   Determining projects to restore...
-  All projects are up-to-date for restore.
-  BridgeChecks -> ./integration/bin/Debug/net10.0/BridgeChecks.dll
+  Restored SyncFlow-Mod/integration/BridgeChecks.csproj (in 129 ms).
+  BridgeChecks -> SyncFlow-Mod/integration/bin/Debug/net10.0/BridgeChecks.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:02.58
-ok 1 original managed container and API 15 layout matched
-ok 2 both selected nodes active during payloads
-ok 3 headers and ETag retained
-ok 4 distinct file >1 MiB, SHA256 matches
-ok 5 distinct file >1 MiB, SHA256 matches
-ok 6 per-route byte counters and complete reads
-ok 7 next payload keeps integrity
-ok 8 next payload keeps integrity
-ok 9 same-load rotation continues
-ok 10 untouched original handler: auth
-ok 11 untouched original handler: cookie
-ok 12 untouched original handler: range
-ok 13 untouched original handler: ordinary
-ok 14 untouched original handler: upload
-ok 15 untouched original handler: post
-ok 16 untouched original handler: unknown-header
-ok 17 untouched original handler: head
-ok 18 original reference restored before last body finishes
-ok 19 in-flight read finishes after stop
-ok 20 original still usable
-ok 21 failed request preserved, no silent replay
-ok 22 next download goes to stock handler
-ok 23 restore after error
-PASS 23
-ok 1 original managed container and API 15 layout matched
-ok 2 both selected nodes active during payloads
-ok 3 headers and ETag retained
-ok 4 distinct file >1 MiB, SHA256 matches
-ok 5 distinct file >1 MiB, SHA256 matches
-ok 6 per-route byte counters and complete reads
-ok 7 next payload keeps integrity
-ok 8 next payload keeps integrity
-ok 9 same-load rotation continues
-ok 10 untouched original handler: auth
-ok 11 untouched original handler: cookie
-ok 12 untouched original handler: range
-ok 13 untouched original handler: ordinary
-ok 14 untouched original handler: upload
-ok 15 untouched original handler: post
-ok 16 untouched original handler: unknown-header
-ok 17 untouched original handler: head
-ok 18 original reference restored before last body finishes
-ok 19 in-flight read finishes after stop
-ok 20 original still usable
-ok 21 failed request preserved, no silent replay
-ok 22 next download goes to stock handler
-ok 23 restore after error
-PASS 23
-ok 1 original managed container and API 15 layout matched
-ok 2 both selected nodes active during payloads
-ok 3 headers and ETag retained
-ok 4 distinct file >1 MiB, SHA256 matches
-ok 5 distinct file >1 MiB, SHA256 matches
-ok 6 per-route byte counters and complete reads
-ok 7 next payload keeps integrity
-ok 8 next payload keeps integrity
-ok 9 same-load rotation continues
-ok 10 untouched original handler: auth
-ok 11 untouched original handler: cookie
-ok 12 untouched original handler: range
-ok 13 untouched original handler: ordinary
-ok 14 untouched original handler: upload
-ok 15 untouched original handler: post
-ok 16 untouched original handler: unknown-header
-ok 17 untouched original handler: head
-ok 18 original reference restored before last body finishes
-ok 19 in-flight read finishes after stop
-ok 20 original still usable
-ok 21 failed request preserved, no silent replay
-ok 22 next download goes to stock handler
-ok 23 restore after error
-PASS 23
-ok 1 original managed container and API 15 layout matched
-ok 2 both selected nodes active during payloads
-ok 3 headers and ETag retained
-ok 4 distinct file >1 MiB, SHA256 matches
-ok 5 distinct file >1 MiB, SHA256 matches
-ok 6 per-route byte counters and complete reads
-ok 7 next payload keeps integrity
-ok 8 next payload keeps integrity
-ok 9 same-load rotation continues
-ok 10 untouched original handler: auth
-ok 11 untouched original handler: cookie
-ok 12 untouched original handler: range
-ok 13 untouched original handler: ordinary
-ok 14 untouched original handler: upload
-ok 15 untouched original handler: post
-ok 16 untouched original handler: unknown-header
-ok 17 untouched original handler: head
-ok 18 original reference restored before last body finishes
-ok 19 in-flight read finishes after stop
-ok 20 original still usable
-ok 21 failed request preserved, no silent replay
-ok 22 next download goes to stock handler
-ok 23 restore after error
-PASS 23
+Time Elapsed 00:00:04.11
+DALAMUD_CN ipv4 False
+3.3.3.0
+ok 1 recognized file profile, changed fingerprint rejected
+ok 2 unreviewed handler stays untouched
+ok 3 original managed container and API 15 layout matched
+ok 4 both selected nodes active during payloads
+ok 5 headers and ETag retained
+ok 6 distinct file >1 MiB, SHA256 matches
+ok 7 distinct file >1 MiB, SHA256 matches
+ok 8 per-route byte counters and complete reads
+ok 9 next payload keeps integrity
+ok 10 next payload keeps integrity
+ok 11 same-load rotation continues
+ok 12 untouched original handler: auth
+ok 13 untouched original handler: cookie
+ok 14 untouched original handler: range
+ok 15 untouched original handler: ordinary
+ok 16 untouched original handler: upload
+ok 17 untouched original handler: post
+ok 18 untouched original handler: unknown-header
+ok 19 untouched original handler: head
+ok 20 original reference restored before last body finishes
+ok 21 in-flight read finishes after stop
+ok 22 original still usable
+ok 23 failed request preserved, no silent replay
+ok 24 next download goes to stock handler
+ok 25 restore after error
+PASS 25
 DALAMUD_CN ['HTTP', 'SOCKS5'] 16 origin requests 3 connections []
+DALAMUD_CN ipv6 False
+3.3.3.0
+ok 1 recognized file profile, changed fingerprint rejected
+ok 2 unreviewed handler stays untouched
+ok 3 original managed container and API 15 layout matched
+ok 4 both selected nodes active during payloads
+ok 5 headers and ETag retained
+ok 6 distinct file >1 MiB, SHA256 matches
+ok 7 distinct file >1 MiB, SHA256 matches
+ok 8 per-route byte counters and complete reads
+ok 9 next payload keeps integrity
+ok 10 next payload keeps integrity
+ok 11 same-load rotation continues
+ok 12 untouched original handler: auth
+ok 13 untouched original handler: cookie
+ok 14 untouched original handler: range
+ok 15 untouched original handler: ordinary
+ok 16 untouched original handler: upload
+ok 17 untouched original handler: post
+ok 18 untouched original handler: unknown-header
+ok 19 untouched original handler: head
+ok 20 original reference restored before last body finishes
+ok 21 in-flight read finishes after stop
+ok 22 original still usable
+ok 23 failed request preserved, no silent replay
+ok 24 next download goes to stock handler
+ok 25 restore after error
+PASS 25
+DALAMUD_CN ['HTTP', 'SOCKS5'] 16 origin requests 3 connections []
+DALAMUD_CN literal6 False
+3.3.3.0
+ok 1 recognized file profile, changed fingerprint rejected
+ok 2 unreviewed handler stays untouched
+ok 3 original managed container and API 15 layout matched
+ok 4 both selected nodes active during payloads
+ok 5 headers and ETag retained
+ok 6 distinct file >1 MiB, SHA256 matches
+ok 7 distinct file >1 MiB, SHA256 matches
+ok 8 per-route byte counters and complete reads
+ok 9 next payload keeps integrity
+ok 10 next payload keeps integrity
+ok 11 same-load rotation continues
+ok 12 untouched original handler: auth
+ok 13 untouched original handler: cookie
+ok 14 untouched original handler: range
+ok 15 untouched original handler: ordinary
+ok 16 untouched original handler: upload
+ok 17 untouched original handler: post
+ok 18 untouched original handler: unknown-header
+ok 19 untouched original handler: head
+ok 20 original reference restored before last body finishes
+ok 21 in-flight read finishes after stop
+ok 22 original still usable
+ok 23 failed request preserved, no silent replay
+ok 24 next download goes to stock handler
+ok 25 restore after error
+PASS 25
+DALAMUD_CN ['HTTP', 'SOCKS5'] 16 origin requests 3 connections []
+DALAMUD_CN dns6 False
+3.3.3.0
+ok 1 recognized file profile, changed fingerprint rejected
+ok 2 unreviewed handler stays untouched
+ok 3 original managed container and API 15 layout matched
+ok 4 both selected nodes active during payloads
+ok 5 headers and ETag retained
+ok 6 distinct file >1 MiB, SHA256 matches
+ok 7 distinct file >1 MiB, SHA256 matches
+ok 8 per-route byte counters and complete reads
+ok 9 next payload keeps integrity
+ok 10 next payload keeps integrity
+ok 11 same-load rotation continues
+ok 12 untouched original handler: auth
+ok 13 untouched original handler: cookie
+ok 14 untouched original handler: range
+ok 15 untouched original handler: ordinary
+ok 16 untouched original handler: upload
+ok 17 untouched original handler: post
+ok 18 untouched original handler: unknown-header
+ok 19 untouched original handler: head
+ok 20 original reference restored before last body finishes
+ok 21 in-flight read finishes after stop
+ok 22 original still usable
+ok 23 failed request preserved, no silent replay
+ok 24 next download goes to stock handler
+ok 25 restore after error
+PASS 25
+DALAMUD_CN ['HTTP', 'SOCKS5'] 16 origin requests 3 connections []
+DALAMUD_CN ipv4 True
+3.3.3.0
+ok 1 recognized file profile, changed fingerprint rejected
+ok 2 unreviewed handler stays untouched
+ok 3 original managed container and API 15 layout matched
+ok 4 both selected nodes active during payloads
+ok 5 headers and ETag retained
+ok 6 distinct file >1 MiB, SHA256 matches
+ok 7 distinct file >1 MiB, SHA256 matches
+ok 8 per-route byte counters and complete reads
+ok 9 next payload keeps integrity
+ok 10 next payload keeps integrity
+ok 11 same-load rotation continues
+ok 12 untouched original handler: auth
+ok 13 untouched original handler: cookie
+ok 14 untouched original handler: range
+ok 15 untouched original handler: ordinary
+ok 16 untouched original handler: upload
+ok 17 untouched original handler: post
+ok 18 untouched original handler: unknown-header
+ok 19 untouched original handler: head
+ok 20 original reference restored before last body finishes
+ok 21 in-flight read finishes after stop
+ok 22 original still usable
+ok 23 failed request preserved, no silent replay
+ok 24 next download goes to stock handler
+ok 25 restore after error
+PASS 25
 DALAMUD_CN ['Trojan', 'VLESS'] 16 origin requests 3 connections []
+DALAMUD_CN ipv6 True
+3.3.3.0
+ok 1 recognized file profile, changed fingerprint rejected
+ok 2 unreviewed handler stays untouched
+ok 3 original managed container and API 15 layout matched
+ok 4 both selected nodes active during payloads
+ok 5 headers and ETag retained
+ok 6 distinct file >1 MiB, SHA256 matches
+ok 7 distinct file >1 MiB, SHA256 matches
+ok 8 per-route byte counters and complete reads
+ok 9 next payload keeps integrity
+ok 10 next payload keeps integrity
+ok 11 same-load rotation continues
+ok 12 untouched original handler: auth
+ok 13 untouched original handler: cookie
+ok 14 untouched original handler: range
+ok 15 untouched original handler: ordinary
+ok 16 untouched original handler: upload
+ok 17 untouched original handler: post
+ok 18 untouched original handler: unknown-header
+ok 19 untouched original handler: head
+ok 20 original reference restored before last body finishes
+ok 21 in-flight read finishes after stop
+ok 22 original still usable
+ok 23 failed request preserved, no silent replay
+ok 24 next download goes to stock handler
+ok 25 restore after error
+PASS 25
+DALAMUD_CN ['Trojan', 'VLESS'] 16 origin requests 3 connections []
+DALAMUD_GLOBAL ipv4 False
+3.3.3.0
+ok 1 recognized file profile, changed fingerprint rejected
+ok 2 unreviewed handler stays untouched
+ok 3 original managed container and API 15 layout matched
+ok 4 both selected nodes active during payloads
+ok 5 headers and ETag retained
+ok 6 distinct file >1 MiB, SHA256 matches
+ok 7 distinct file >1 MiB, SHA256 matches
+ok 8 per-route byte counters and complete reads
+ok 9 next payload keeps integrity
+ok 10 next payload keeps integrity
+ok 11 same-load rotation continues
+ok 12 untouched original handler: auth
+ok 13 untouched original handler: cookie
+ok 14 untouched original handler: range
+ok 15 untouched original handler: ordinary
+ok 16 untouched original handler: upload
+ok 17 untouched original handler: post
+ok 18 untouched original handler: unknown-header
+ok 19 untouched original handler: head
+ok 20 original reference restored before last body finishes
+ok 21 in-flight read finishes after stop
+ok 22 original still usable
+ok 23 failed request preserved, no silent replay
+ok 24 next download goes to stock handler
+ok 25 restore after error
+PASS 25
 DALAMUD_GLOBAL ['HTTP', 'SOCKS5'] 16 origin requests 3 connections []
+DALAMUD_GLOBAL ipv6 False
+3.3.3.0
+ok 1 recognized file profile, changed fingerprint rejected
+ok 2 unreviewed handler stays untouched
+ok 3 original managed container and API 15 layout matched
+ok 4 both selected nodes active during payloads
+ok 5 headers and ETag retained
+ok 6 distinct file >1 MiB, SHA256 matches
+ok 7 distinct file >1 MiB, SHA256 matches
+ok 8 per-route byte counters and complete reads
+ok 9 next payload keeps integrity
+ok 10 next payload keeps integrity
+ok 11 same-load rotation continues
+ok 12 untouched original handler: auth
+ok 13 untouched original handler: cookie
+ok 14 untouched original handler: range
+ok 15 untouched original handler: ordinary
+ok 16 untouched original handler: upload
+ok 17 untouched original handler: post
+ok 18 untouched original handler: unknown-header
+ok 19 untouched original handler: head
+ok 20 original reference restored before last body finishes
+ok 21 in-flight read finishes after stop
+ok 22 original still usable
+ok 23 failed request preserved, no silent replay
+ok 24 next download goes to stock handler
+ok 25 restore after error
+PASS 25
+DALAMUD_GLOBAL ['HTTP', 'SOCKS5'] 16 origin requests 3 connections []
+DALAMUD_GLOBAL literal6 False
+3.3.3.0
+ok 1 recognized file profile, changed fingerprint rejected
+ok 2 unreviewed handler stays untouched
+ok 3 original managed container and API 15 layout matched
+ok 4 both selected nodes active during payloads
+ok 5 headers and ETag retained
+ok 6 distinct file >1 MiB, SHA256 matches
+ok 7 distinct file >1 MiB, SHA256 matches
+ok 8 per-route byte counters and complete reads
+ok 9 next payload keeps integrity
+ok 10 next payload keeps integrity
+ok 11 same-load rotation continues
+ok 12 untouched original handler: auth
+ok 13 untouched original handler: cookie
+ok 14 untouched original handler: range
+ok 15 untouched original handler: ordinary
+ok 16 untouched original handler: upload
+ok 17 untouched original handler: post
+ok 18 untouched original handler: unknown-header
+ok 19 untouched original handler: head
+ok 20 original reference restored before last body finishes
+ok 21 in-flight read finishes after stop
+ok 22 original still usable
+ok 23 failed request preserved, no silent replay
+ok 24 next download goes to stock handler
+ok 25 restore after error
+PASS 25
+DALAMUD_GLOBAL ['HTTP', 'SOCKS5'] 16 origin requests 3 connections []
+DALAMUD_GLOBAL dns6 False
+3.3.3.0
+ok 1 recognized file profile, changed fingerprint rejected
+ok 2 unreviewed handler stays untouched
+ok 3 original managed container and API 15 layout matched
+ok 4 both selected nodes active during payloads
+ok 5 headers and ETag retained
+ok 6 distinct file >1 MiB, SHA256 matches
+ok 7 distinct file >1 MiB, SHA256 matches
+ok 8 per-route byte counters and complete reads
+ok 9 next payload keeps integrity
+ok 10 next payload keeps integrity
+ok 11 same-load rotation continues
+ok 12 untouched original handler: auth
+ok 13 untouched original handler: cookie
+ok 14 untouched original handler: range
+ok 15 untouched original handler: ordinary
+ok 16 untouched original handler: upload
+ok 17 untouched original handler: post
+ok 18 untouched original handler: unknown-header
+ok 19 untouched original handler: head
+ok 20 original reference restored before last body finishes
+ok 21 in-flight read finishes after stop
+ok 22 original still usable
+ok 23 failed request preserved, no silent replay
+ok 24 next download goes to stock handler
+ok 25 restore after error
+PASS 25
+DALAMUD_GLOBAL ['HTTP', 'SOCKS5'] 16 origin requests 3 connections []
+DALAMUD_GLOBAL ipv4 True
+3.3.3.0
+ok 1 recognized file profile, changed fingerprint rejected
+ok 2 unreviewed handler stays untouched
+ok 3 original managed container and API 15 layout matched
+ok 4 both selected nodes active during payloads
+ok 5 headers and ETag retained
+ok 6 distinct file >1 MiB, SHA256 matches
+ok 7 distinct file >1 MiB, SHA256 matches
+ok 8 per-route byte counters and complete reads
+ok 9 next payload keeps integrity
+ok 10 next payload keeps integrity
+ok 11 same-load rotation continues
+ok 12 untouched original handler: auth
+ok 13 untouched original handler: cookie
+ok 14 untouched original handler: range
+ok 15 untouched original handler: ordinary
+ok 16 untouched original handler: upload
+ok 17 untouched original handler: post
+ok 18 untouched original handler: unknown-header
+ok 19 untouched original handler: head
+ok 20 original reference restored before last body finishes
+ok 21 in-flight read finishes after stop
+ok 22 original still usable
+ok 23 failed request preserved, no silent replay
+ok 24 next download goes to stock handler
+ok 25 restore after error
+PASS 25
+DALAMUD_GLOBAL ['Trojan', 'VLESS'] 16 origin requests 3 connections []
+DALAMUD_GLOBAL ipv6 True
+3.3.3.0
+ok 1 recognized file profile, changed fingerprint rejected
+ok 2 unreviewed handler stays untouched
+ok 3 original managed container and API 15 layout matched
+ok 4 both selected nodes active during payloads
+ok 5 headers and ETag retained
+ok 6 distinct file >1 MiB, SHA256 matches
+ok 7 distinct file >1 MiB, SHA256 matches
+ok 8 per-route byte counters and complete reads
+ok 9 next payload keeps integrity
+ok 10 next payload keeps integrity
+ok 11 same-load rotation continues
+ok 12 untouched original handler: auth
+ok 13 untouched original handler: cookie
+ok 14 untouched original handler: range
+ok 15 untouched original handler: ordinary
+ok 16 untouched original handler: upload
+ok 17 untouched original handler: post
+ok 18 untouched original handler: unknown-header
+ok 19 untouched original handler: head
+ok 20 original reference restored before last body finishes
+ok 21 in-flight read finishes after stop
+ok 22 original still usable
+ok 23 failed request preserved, no silent replay
+ok 24 next download goes to stock handler
+ok 25 restore after error
+PASS 25
+DALAMUD_GLOBAL ['Trojan', 'VLESS'] 16 origin requests 3 connections []
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  BridgeChecks -> SyncFlow-Mod/integration/bin/Debug/net10.0/BridgeChecks.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.91
+DALAMUD_CN ipv4 False
+3.3.3.7
+ok 1 recognized file profile, changed fingerprint rejected
+ok 2 unreviewed handler stays untouched
+ok 3 original managed container and API 15 layout matched
+ok 4 both selected nodes active during payloads
+ok 5 headers and ETag retained
+ok 6 distinct file >1 MiB, SHA256 matches
+ok 7 distinct file >1 MiB, SHA256 matches
+ok 8 per-route byte counters and complete reads
+ok 9 next payload keeps integrity
+ok 10 next payload keeps integrity
+ok 11 same-load rotation continues
+ok 12 untouched original handler: auth
+ok 13 untouched original handler: cookie
+ok 14 untouched original handler: range
+ok 15 untouched original handler: ordinary
+ok 16 untouched original handler: upload
+ok 17 untouched original handler: post
+ok 18 untouched original handler: unknown-header
+ok 19 untouched original handler: head
+ok 20 original reference restored before last body finishes
+ok 21 in-flight read finishes after stop
+ok 22 original still usable
+ok 23 failed request preserved, no silent replay
+ok 24 next download goes to stock handler
+ok 25 restore after error
+PASS 25
+DALAMUD_CN ['HTTP', 'SOCKS5'] 16 origin requests 3 connections []
+DALAMUD_CN ipv6 False
+3.3.3.7
+ok 1 recognized file profile, changed fingerprint rejected
+ok 2 unreviewed handler stays untouched
+ok 3 original managed container and API 15 layout matched
+ok 4 both selected nodes active during payloads
+ok 5 headers and ETag retained
+ok 6 distinct file >1 MiB, SHA256 matches
+ok 7 distinct file >1 MiB, SHA256 matches
+ok 8 per-route byte counters and complete reads
+ok 9 next payload keeps integrity
+ok 10 next payload keeps integrity
+ok 11 same-load rotation continues
+ok 12 untouched original handler: auth
+ok 13 untouched original handler: cookie
+ok 14 untouched original handler: range
+ok 15 untouched original handler: ordinary
+ok 16 untouched original handler: upload
+ok 17 untouched original handler: post
+ok 18 untouched original handler: unknown-header
+ok 19 untouched original handler: head
+ok 20 original reference restored before last body finishes
+ok 21 in-flight read finishes after stop
+ok 22 original still usable
+ok 23 failed request preserved, no silent replay
+ok 24 next download goes to stock handler
+ok 25 restore after error
+PASS 25
+DALAMUD_CN ['HTTP', 'SOCKS5'] 16 origin requests 3 connections []
+DALAMUD_CN literal6 False
+3.3.3.7
+ok 1 recognized file profile, changed fingerprint rejected
+ok 2 unreviewed handler stays untouched
+ok 3 original managed container and API 15 layout matched
+ok 4 both selected nodes active during payloads
+ok 5 headers and ETag retained
+ok 6 distinct file >1 MiB, SHA256 matches
+ok 7 distinct file >1 MiB, SHA256 matches
+ok 8 per-route byte counters and complete reads
+ok 9 next payload keeps integrity
+ok 10 next payload keeps integrity
+ok 11 same-load rotation continues
+ok 12 untouched original handler: auth
+ok 13 untouched original handler: cookie
+ok 14 untouched original handler: range
+ok 15 untouched original handler: ordinary
+ok 16 untouched original handler: upload
+ok 17 untouched original handler: post
+ok 18 untouched original handler: unknown-header
+ok 19 untouched original handler: head
+ok 20 original reference restored before last body finishes
+ok 21 in-flight read finishes after stop
+ok 22 original still usable
+ok 23 failed request preserved, no silent replay
+ok 24 next download goes to stock handler
+ok 25 restore after error
+PASS 25
+DALAMUD_CN ['HTTP', 'SOCKS5'] 16 origin requests 3 connections []
+DALAMUD_CN dns6 False
+3.3.3.7
+ok 1 recognized file profile, changed fingerprint rejected
+ok 2 unreviewed handler stays untouched
+ok 3 original managed container and API 15 layout matched
+ok 4 both selected nodes active during payloads
+ok 5 headers and ETag retained
+ok 6 distinct file >1 MiB, SHA256 matches
+ok 7 distinct file >1 MiB, SHA256 matches
+ok 8 per-route byte counters and complete reads
+ok 9 next payload keeps integrity
+ok 10 next payload keeps integrity
+ok 11 same-load rotation continues
+ok 12 untouched original handler: auth
+ok 13 untouched original handler: cookie
+ok 14 untouched original handler: range
+ok 15 untouched original handler: ordinary
+ok 16 untouched original handler: upload
+ok 17 untouched original handler: post
+ok 18 untouched original handler: unknown-header
+ok 19 untouched original handler: head
+ok 20 original reference restored before last body finishes
+ok 21 in-flight read finishes after stop
+ok 22 original still usable
+ok 23 failed request preserved, no silent replay
+ok 24 next download goes to stock handler
+ok 25 restore after error
+PASS 25
+DALAMUD_CN ['HTTP', 'SOCKS5'] 16 origin requests 3 connections []
+DALAMUD_CN ipv4 True
+3.3.3.7
+ok 1 recognized file profile, changed fingerprint rejected
+ok 2 unreviewed handler stays untouched
+ok 3 original managed container and API 15 layout matched
+ok 4 both selected nodes active during payloads
+ok 5 headers and ETag retained
+ok 6 distinct file >1 MiB, SHA256 matches
+ok 7 distinct file >1 MiB, SHA256 matches
+ok 8 per-route byte counters and complete reads
+ok 9 next payload keeps integrity
+ok 10 next payload keeps integrity
+ok 11 same-load rotation continues
+ok 12 untouched original handler: auth
+ok 13 untouched original handler: cookie
+ok 14 untouched original handler: range
+ok 15 untouched original handler: ordinary
+ok 16 untouched original handler: upload
+ok 17 untouched original handler: post
+ok 18 untouched original handler: unknown-header
+ok 19 untouched original handler: head
+ok 20 original reference restored before last body finishes
+ok 21 in-flight read finishes after stop
+ok 22 original still usable
+ok 23 failed request preserved, no silent replay
+ok 24 next download goes to stock handler
+ok 25 restore after error
+PASS 25
+DALAMUD_CN ['Trojan', 'VLESS'] 16 origin requests 3 connections []
+DALAMUD_CN ipv6 True
+3.3.3.7
+ok 1 recognized file profile, changed fingerprint rejected
+ok 2 unreviewed handler stays untouched
+ok 3 original managed container and API 15 layout matched
+ok 4 both selected nodes active during payloads
+ok 5 headers and ETag retained
+ok 6 distinct file >1 MiB, SHA256 matches
+ok 7 distinct file >1 MiB, SHA256 matches
+ok 8 per-route byte counters and complete reads
+ok 9 next payload keeps integrity
+ok 10 next payload keeps integrity
+ok 11 same-load rotation continues
+ok 12 untouched original handler: auth
+ok 13 untouched original handler: cookie
+ok 14 untouched original handler: range
+ok 15 untouched original handler: ordinary
+ok 16 untouched original handler: upload
+ok 17 untouched original handler: post
+ok 18 untouched original handler: unknown-header
+ok 19 untouched original handler: head
+ok 20 original reference restored before last body finishes
+ok 21 in-flight read finishes after stop
+ok 22 original still usable
+ok 23 failed request preserved, no silent replay
+ok 24 next download goes to stock handler
+ok 25 restore after error
+PASS 25
+DALAMUD_CN ['Trojan', 'VLESS'] 16 origin requests 3 connections []
+DALAMUD_GLOBAL ipv4 False
+3.3.3.7
+ok 1 recognized file profile, changed fingerprint rejected
+ok 2 unreviewed handler stays untouched
+ok 3 original managed container and API 15 layout matched
+ok 4 both selected nodes active during payloads
+ok 5 headers and ETag retained
+ok 6 distinct file >1 MiB, SHA256 matches
+ok 7 distinct file >1 MiB, SHA256 matches
+ok 8 per-route byte counters and complete reads
+ok 9 next payload keeps integrity
+ok 10 next payload keeps integrity
+ok 11 same-load rotation continues
+ok 12 untouched original handler: auth
+ok 13 untouched original handler: cookie
+ok 14 untouched original handler: range
+ok 15 untouched original handler: ordinary
+ok 16 untouched original handler: upload
+ok 17 untouched original handler: post
+ok 18 untouched original handler: unknown-header
+ok 19 untouched original handler: head
+ok 20 original reference restored before last body finishes
+ok 21 in-flight read finishes after stop
+ok 22 original still usable
+ok 23 failed request preserved, no silent replay
+ok 24 next download goes to stock handler
+ok 25 restore after error
+PASS 25
+DALAMUD_GLOBAL ['HTTP', 'SOCKS5'] 16 origin requests 3 connections []
+DALAMUD_GLOBAL ipv6 False
+3.3.3.7
+ok 1 recognized file profile, changed fingerprint rejected
+ok 2 unreviewed handler stays untouched
+ok 3 original managed container and API 15 layout matched
+ok 4 both selected nodes active during payloads
+ok 5 headers and ETag retained
+ok 6 distinct file >1 MiB, SHA256 matches
+ok 7 distinct file >1 MiB, SHA256 matches
+ok 8 per-route byte counters and complete reads
+ok 9 next payload keeps integrity
+ok 10 next payload keeps integrity
+ok 11 same-load rotation continues
+ok 12 untouched original handler: auth
+ok 13 untouched original handler: cookie
+ok 14 untouched original handler: range
+ok 15 untouched original handler: ordinary
+ok 16 untouched original handler: upload
+ok 17 untouched original handler: post
+ok 18 untouched original handler: unknown-header
+ok 19 untouched original handler: head
+ok 20 original reference restored before last body finishes
+ok 21 in-flight read finishes after stop
+ok 22 original still usable
+ok 23 failed request preserved, no silent replay
+ok 24 next download goes to stock handler
+ok 25 restore after error
+PASS 25
+DALAMUD_GLOBAL ['HTTP', 'SOCKS5'] 16 origin requests 3 connections []
+DALAMUD_GLOBAL literal6 False
+3.3.3.7
+ok 1 recognized file profile, changed fingerprint rejected
+ok 2 unreviewed handler stays untouched
+ok 3 original managed container and API 15 layout matched
+ok 4 both selected nodes active during payloads
+ok 5 headers and ETag retained
+ok 6 distinct file >1 MiB, SHA256 matches
+ok 7 distinct file >1 MiB, SHA256 matches
+ok 8 per-route byte counters and complete reads
+ok 9 next payload keeps integrity
+ok 10 next payload keeps integrity
+ok 11 same-load rotation continues
+ok 12 untouched original handler: auth
+ok 13 untouched original handler: cookie
+ok 14 untouched original handler: range
+ok 15 untouched original handler: ordinary
+ok 16 untouched original handler: upload
+ok 17 untouched original handler: post
+ok 18 untouched original handler: unknown-header
+ok 19 untouched original handler: head
+ok 20 original reference restored before last body finishes
+ok 21 in-flight read finishes after stop
+ok 22 original still usable
+ok 23 failed request preserved, no silent replay
+ok 24 next download goes to stock handler
+ok 25 restore after error
+PASS 25
+DALAMUD_GLOBAL ['HTTP', 'SOCKS5'] 16 origin requests 3 connections []
+DALAMUD_GLOBAL dns6 False
+3.3.3.7
+ok 1 recognized file profile, changed fingerprint rejected
+ok 2 unreviewed handler stays untouched
+ok 3 original managed container and API 15 layout matched
+ok 4 both selected nodes active during payloads
+ok 5 headers and ETag retained
+ok 6 distinct file >1 MiB, SHA256 matches
+ok 7 distinct file >1 MiB, SHA256 matches
+ok 8 per-route byte counters and complete reads
+ok 9 next payload keeps integrity
+ok 10 next payload keeps integrity
+ok 11 same-load rotation continues
+ok 12 untouched original handler: auth
+ok 13 untouched original handler: cookie
+ok 14 untouched original handler: range
+ok 15 untouched original handler: ordinary
+ok 16 untouched original handler: upload
+ok 17 untouched original handler: post
+ok 18 untouched original handler: unknown-header
+ok 19 untouched original handler: head
+ok 20 original reference restored before last body finishes
+ok 21 in-flight read finishes after stop
+ok 22 original still usable
+ok 23 failed request preserved, no silent replay
+ok 24 next download goes to stock handler
+ok 25 restore after error
+PASS 25
+DALAMUD_GLOBAL ['HTTP', 'SOCKS5'] 16 origin requests 3 connections []
+DALAMUD_GLOBAL ipv4 True
+3.3.3.7
+ok 1 recognized file profile, changed fingerprint rejected
+ok 2 unreviewed handler stays untouched
+ok 3 original managed container and API 15 layout matched
+ok 4 both selected nodes active during payloads
+ok 5 headers and ETag retained
+ok 6 distinct file >1 MiB, SHA256 matches
+ok 7 distinct file >1 MiB, SHA256 matches
+ok 8 per-route byte counters and complete reads
+ok 9 next payload keeps integrity
+ok 10 next payload keeps integrity
+ok 11 same-load rotation continues
+ok 12 untouched original handler: auth
+ok 13 untouched original handler: cookie
+ok 14 untouched original handler: range
+ok 15 untouched original handler: ordinary
+ok 16 untouched original handler: upload
+ok 17 untouched original handler: post
+ok 18 untouched original handler: unknown-header
+ok 19 untouched original handler: head
+ok 20 original reference restored before last body finishes
+ok 21 in-flight read finishes after stop
+ok 22 original still usable
+ok 23 failed request preserved, no silent replay
+ok 24 next download goes to stock handler
+ok 25 restore after error
+PASS 25
+DALAMUD_GLOBAL ['Trojan', 'VLESS'] 16 origin requests 3 connections []
+DALAMUD_GLOBAL ipv6 True
+3.3.3.7
+ok 1 recognized file profile, changed fingerprint rejected
+ok 2 unreviewed handler stays untouched
+ok 3 original managed container and API 15 layout matched
+ok 4 both selected nodes active during payloads
+ok 5 headers and ETag retained
+ok 6 distinct file >1 MiB, SHA256 matches
+ok 7 distinct file >1 MiB, SHA256 matches
+ok 8 per-route byte counters and complete reads
+ok 9 next payload keeps integrity
+ok 10 next payload keeps integrity
+ok 11 same-load rotation continues
+ok 12 untouched original handler: auth
+ok 13 untouched original handler: cookie
+ok 14 untouched original handler: range
+ok 15 untouched original handler: ordinary
+ok 16 untouched original handler: upload
+ok 17 untouched original handler: post
+ok 18 untouched original handler: unknown-header
+ok 19 untouched original handler: head
+ok 20 original reference restored before last body finishes
+ok 21 in-flight read finishes after stop
+ok 22 original still usable
+ok 23 failed request preserved, no silent replay
+ok 24 next download goes to stock handler
+ok 25 restore after error
+PASS 25
 DALAMUD_GLOBAL ['Trojan', 'VLESS'] 16 origin requests 3 connections []

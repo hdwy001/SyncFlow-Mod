@@ -1,11 +1,16 @@
 {
-  "Author": "SyncFlow",
+  "Author": "SyncFlow (Mod by hdwy001)",
   "Name": "SyncFlow · 模组分流",
   "InternalName": "SyncFlow",
-  "AssemblyVersion": "0.3.1.0",
-  "Punchline": "将 Lightless 3.3.3.0 / 3.3.3.1 的并发直链下载分配给多个出口（支持节点保存与 WebUI）。",
-  "Description": "输入 /syncflow。支持 Lightless 3.3.3.0 / 3.3.3.1，支持订阅与节点持久化保存、粘贴导入、单节点增删，以及可选开启本地 WebUI（127.0.0.1）在浏览器中可视化管理。",
+  "AssemblyVersion": "0.4.0.0",
+  "Punchline": "自动检查 Lightless 下载兼容性，支持 IPv4 / IPv6 多节点分流。",
+  "Description": "输入 /syncflow，勾选普通线路后手动开启。支持 Clash / Mihomo、粘贴导入、可选本机保存和本地 WebUI。",
   "ApplicableVersion": "any",
   "DalamudApiLevel": 15,
-  "Tags": ["network", "diagnostics"]
+  "Tags": [
+    "network",
+    "diagnostics"
+  ],
+  "RepoUrl": "https://github.com/hdwy001/SyncFlow-Mod",
+  "IconUrl": "https://raw.githubusercontent.com/hdwy001/SyncFlow-Mod/main/assets/icon.png"
 }

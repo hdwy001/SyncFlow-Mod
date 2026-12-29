@@ -9,7 +9,7 @@ import (
 	"github.com/metacubex/mihomo/adapter"
 	C "github.com/metacubex/mihomo/constant"
 	"io"
-	"net"
+	"net/netip"
 	"os"
 	"strings"
 	"time"
@@ -32,13 +32,8 @@ func filePipe() bool {
 		Id   int
 		Host string
 	}
-	if json.Unmarshal(data, &hello) != nil || len(hello.Body) > maxSize || len(hello.Host) > 253 || !strings.Contains(hello.Host, ".") || net.ParseIP(hello.Host) != nil {
+	if json.Unmarshal(data, &hello) != nil || len(hello.Body) > maxSize || !fileHost(hello.Host) {
 		return false
-	}
-	for _, c := range hello.Host {
-		if !(c == '.' || c == '-' || c >= '0' && c <= '9' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z') {
-			return false
-		}
 	}
 	rows, _, _ := parse(hello.Body)
 	if hello.Id < 0 || hello.Id >= len(rows) || len(rows) > 4096 {
@@ -54,7 +49,7 @@ func filePipe() bool {
 	}
 	defer proxy.Close()
 	ctx, cancel := context.WithTimeout(context.Background(), 9*time.Second)
-	conn, err := proxy.DialContext(ctx, &C.Metadata{NetWork: C.TCP, Host: hello.Host, DstPort: 443})
+	conn, err := proxy.DialContext(ctx, targetMeta(hello.Host, 443))
 	cancel()
 	if err != nil {
 		return false
@@ -67,5 +62,29 @@ func filePipe() bool {
 	go func() { _, _ = io.Copy(conn, in); done <- struct{}{} }()
 	go func() { _, _ = io.Copy(os.Stdout, conn); done <- struct{}{} }()
 	<-done
+	return true
+}
+
+func targetMeta(host string, port uint16) *C.Metadata {
+	meta := &C.Metadata{NetWork: C.TCP, DstPort: port}
+	if addr, err := netip.ParseAddr(host); err == nil {
+		meta.DstIP = addr
+	} else {
+		meta.Host = host
+	}
+	return meta
+}
+func fileHost(host string) bool {
+	if addr, err := netip.ParseAddr(host); err == nil {
+		return addr.Is6() && addr.Zone() == "" && addr.As16()[0]&0xe0 == 0x20
+	}
+	if len(host) > 253 || !strings.Contains(host, ".") {
+		return false
+	}
+	for _, c := range host {
+		if !(c == '.' || c == '-' || c >= '0' && c <= '9' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z') {
+			return false
+		}
+	}
 	return true
 }

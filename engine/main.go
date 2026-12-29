@@ -9,12 +9,12 @@ import (
 	"fmt"
 	"github.com/metacubex/mihomo/adapter"
 	"github.com/metacubex/mihomo/common/convert"
-	C "github.com/metacubex/mihomo/constant"
 	"github.com/metacubex/mihomo/log"
 	"go.yaml.in/yaml/v3"
 	"io"
 	"net"
 	"net/http"
+	"net/netip"
 	"net/url"
 	"os"
 	"runtime/debug"
@@ -142,7 +142,7 @@ func oneURI(s string) (result config) {
 
 // Accept only data for outbound transports. Never pass paths, scripts, resolver,
 // dialer, system options, subscriptions, provider rules or local certificates through.
-var allowed = strings.Fields("type server port username password cipher uuid alterId alter-id tls sni servername alpn client-fingerprint network flow udp ws-opts http-opts h2-opts grpc-opts reality-opts plugin plugin-opts packet-encoding encryption obfs obfs-password auth-str up down token congestion-controller udp-relay-mode reduce-rtt heartbeat-interval disable-sni")
+var allowed = strings.Fields("type server port ip-version username password cipher uuid alterId alter-id tls sni servername alpn client-fingerprint network flow udp ws-opts http-opts h2-opts grpc-opts reality-opts plugin plugin-opts packet-encoding encryption obfs obfs-password auth-str up down token congestion-controller udp-relay-mode reduce-rtt heartbeat-interval disable-sni")
 
 func copyOptions(v any, depth int) any {
 	if depth > 5 {
@@ -208,6 +208,17 @@ func prepare(m config, id int) (config, entry) {
 	out["name"] = fmt.Sprintf("node-%d", id)
 	out["type"] = kind
 	out["port"] = port
+	if strings.ContainsAny(host, "[]:%") {
+		if strings.HasPrefix(host, "[") && strings.HasSuffix(host, "]") {
+			host = host[1 : len(host)-1]
+		}
+		addr, err := netip.ParseAddr(host)
+		if err != nil || !addr.Is6() || addr.Zone() != "" {
+			e.Reason = "IPv6 地址无效"
+			return nil, e
+		}
+		out["server"] = addr.String()
+	}
 	out["skip-cert-verify"] = false
 	return out, e
 }
@@ -233,7 +244,7 @@ func measure(m config, id int, u *url.URL) (res sample) {
 			if u.Port() != "" {
 				port, _ = strconv.Atoi(u.Port())
 			}
-			return proxy.DialContext(c, &C.Metadata{NetWork: C.TCP, Host: u.Hostname(), DstPort: uint16(port)})
+			return proxy.DialContext(c, targetMeta(u.Hostname(), uint16(port)))
 		}}
 	defer tr.CloseIdleConnections()
 	client := &http.Client{Transport: tr, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
@@ -320,6 +331,7 @@ func execute(req request) (r response) {
 	r.Entries = nil
 	return
 }
+
 func main() {
 	debug.SetMemoryLimit(192 << 20)
 	log.SetLevel(log.SILENT)

@@ -42,7 +42,7 @@ public sealed class FilePipe : Stream
             }};
             proc.Start();
             pipe=new FilePipe(proc,slots);
-            var hello=JsonSerializer.SerializeToUtf8Bytes(new{Body=body,Id=id,Host=endpoint.DnsEndPoint.Host});
+            var hello=JsonSerializer.SerializeToUtf8Bytes(new{Body=body,Id=id,Host=endpoint.InitialRequestMessage.RequestUri!.IdnHost});
             byte[] length=new byte[4];
             BinaryPrimitives.WriteInt32BigEndian(length,hello.Length);
             await pipe.WriteAsync(length,ct).ConfigureAwait(false);

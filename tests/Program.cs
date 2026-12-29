@@ -15,6 +15,13 @@ foreach (var bad in new[]{"http://name:secret@host:80","http://host","socks5://p
 Check(Probe.Target("https://example.org/file")!=null,"public HTTPS input");
 foreach(var bad in new[]{"http://a.test/down","https://a.test/?token=x","https://user@a.test","https://a.test/#a","https://127.0.0.1","https://localhost/"})
     Check(Probe.Target(bad)==null,"invalid target rejected");
+Check(Probe.Target("https://[2001:db8::12]/test")!=null,"IPv6 literal target");
+foreach(var addr in new[]{"::1","::","ff02::1","fe80::1","fc00::1","::ffff:127.0.0.1","2001:db8::12%251"}){
+    var url=$"https://[{addr}]/test";
+    using var msg=new HttpRequestMessage(HttpMethod.Get,url);
+    msg.Headers.AcceptEncoding.ParseAdd("identity");
+    Check(Probe.Target(url)==null&&!ParallelFiles.IsFile(msg),"excluded IPv6 "+addr);
+}
 var pool = new RoutePool(2);
 Check(pool.Acquire().Slot==-1,"off by default");
 pool.Enable(false);
@@ -53,15 +60,15 @@ foreach(var response in new[]{new HttpResponseMessage(HttpStatusCode.Found){Head
 if(args.Length==3)
 {
     var target = new Uri($"https://localhost:{args[0]}/sample");
-    var http=Route.Parse($"http://127.0.0.1:{args[1]}")!;
-    var socks=Route.Parse($"socks5://127.0.0.1:{args[2]}")!;
+    var http=Route.Parse($"http://[::1]:{args[1]}")!;
+    var socks=Route.Parse($"socks5://[::1]:{args[2]}")!;
     var auth = new NetworkCredential("local","test");
     var results=await Task.WhenAll(new[]{Route.Direct,http,socks}.Select(x=>Probe.Measure(x,auth,target,default)));
     foreach(var r in results)
         Check(!r.Failed && r.Bytes==Probe.Limit,$"{r.Label.Split(':')[0]} TLS sample cap {r.Bytes} ({r.Status})");
     if(Environment.GetEnvironmentVariable("SYNCFLOW_ENGINE") is {} engine){
         var sha=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(engine)));
-        var body=$"proxies:\n  - {{name: 香港, type: http, server: 127.0.0.1, port: {args[1]}, username: local, password: test}}\n  - {{name: 日本, type: socks5, server: 127.0.0.1, port: {args[2]}, username: local, password: test}}";
+        var body=$"proxies:\n  - {{name: 香港, type: http, server: '::1', port: {args[1]}, username: local, password: test}}\n  - {{name: 日本, type: socks5, server: '::1', port: {args[2]}, username: local, password: test}}";
         var list=await Subscription.Run(engine,sha,body,"",[],default);
         Check(list.Entries?.Length==2 && list.Entries[0].Name=="香港","engine YAML over stdin");
         var rows=await Subscription.Run(engine,sha,body,"https://localhost/sample",[0,1],default);

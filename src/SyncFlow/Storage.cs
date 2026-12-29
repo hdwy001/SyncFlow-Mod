@@ -14,6 +14,7 @@ public sealed class SavedNode
 
 public sealed class SavedSource
 {
+    public bool Remember { get; set; } = true; // Old persisted groups remain saved.
     public string Key { get; set; } = "";
     public string Name { get; set; } = "";
     public string Url { get; set; } = "";

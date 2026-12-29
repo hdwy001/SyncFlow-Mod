@@ -19,6 +19,7 @@
     "LastUpdate": 1798464217,
     "DownloadLinkInstall": "https://github.com/hdwy001/SyncFlow-Mod/releases/download/v0.3.1-mod/latest.zip",
     "DownloadLinkUpdate": "https://github.com/hdwy001/SyncFlow-Mod/releases/download/v0.3.1-mod/latest.zip",
-    "DownloadLinkTesting": "https://github.com/hdwy001/SyncFlow-Mod/releases/download/v0.3.1-mod/latest.zip"
+    "DownloadLinkTesting": "https://github.com/hdwy001/SyncFlow-Mod/releases/download/v0.3.1-mod/latest.zip",
+    "IconUrl": "https://raw.githubusercontent.com/hdwy001/SyncFlow-Mod/main/assets/icon.png"
   }
 ]

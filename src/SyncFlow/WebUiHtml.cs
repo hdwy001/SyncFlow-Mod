@@ -4,12 +4,22 @@ namespace SyncFlow;
 
 internal static class WebUiHtml
 {
+    private static byte[] ReadIcon()
+    {
+        using var input = typeof(WebUiHtml).Assembly.GetManifestResourceStream("SyncFlow.icon.png")
+            ?? throw new InvalidOperationException("Missing SyncFlow icon");
+        using var result = new MemoryStream();
+        input.CopyTo(result);
+        return result.ToArray();
+    }
+    public static readonly byte[] IconBytes = ReadIcon();
     public static readonly byte[] PageBytes = Encoding.UTF8.GetBytes("""
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
+<link rel="icon" type="image/png" href="/icon.png" />
 <title>SyncFlow · 节点管理 WebUI</title>
 <style>
 :root{
@@ -21,7 +31,7 @@ internal static class WebUiHtml
 body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI","Microsoft YaHei UI",system-ui,sans-serif;font-size:14px;line-height:1.5}
 .wrap{max-width:1120px;margin:0 auto;padding:20px 18px 48px}
 header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px 20px;margin-bottom:16px}
-.brand h1{margin:0;font-size:18px;letter-spacing:.3px;display:flex;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:12px}.brand img{border-radius:12px}.brand h1{flex-wrap:wrap;margin:0;font-size:18px;letter-spacing:.3px;display:flex;align-items:center;gap:10px}
 .badge{font-size:12px;padding:2px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--border);color:var(--muted)}
 .badge.ok{color:var(--ok);border-color:rgba(90,216,150,.4);background:rgba(90,216,150,.1)}
 .badge.warn{color:var(--warn);border-color:rgba(240,184,87,.4);background:rgba(240,184,87,.1)}
@@ -71,8 +81,9 @@ tr.disabled td{opacity:.5}
 <div class="wrap">
   <header>
     <div class="brand">
-      <h1>SyncFlow 节点管理 <span id="runBadge" class="badge">加载中…</span></h1>
-      <div class="sub" id="llStatus">正在连接游戏内插件…</div>
+      <img src="/icon.png" width="48" height="48" alt="" />
+      <div><h1>SyncFlow 节点管理 <span id="runBadge" class="badge">加载中…</span></h1>
+      <div class="sub" id="llStatus">正在连接游戏内插件…</div></div>
     </div>
     <div class="actions">
       <label class="toggle"><input type="checkbox" id="directChk" /> 加入直连</label>
@@ -92,14 +103,15 @@ tr.disabled td{opacity:.5}
   </div>
 
   <div class="card">
-    <h2>新增 / 导入节点 <span class="muted">全部自动持久化保存，重启游戏无需重新导入</span></h2>
+    <h2>新增 / 导入节点 <span class="muted">默认仅本次使用</span></h2>
+    <label class="toggle"><input id="rememberImport" type="checkbox" /> 在本机明文保存本次导入的订阅链接和节点凭据</label>
     <div class="grid">
       <div>
         <div class="muted" style="margin-bottom:6px">1) 导入 HTTPS 订阅链接（Clash / Mihomo / Base64 / URI）</div>
         <div class="row"><input id="subName" type="text" placeholder="备注名称（可选，默认取域名）" /></div>
         <div class="row">
           <input id="subUrl" type="password" placeholder="https:// 订阅链接" />
-          <button class="primary" id="importUrlBtn">导入并保存</button>
+          <button class="primary" id="importUrlBtn">导入订阅</button>
         </div>
       </div>
       <div>
@@ -116,7 +128,7 @@ tr.disabled td{opacity:.5}
       <div class="muted" style="margin-bottom:6px">3) 粘贴导入节点（支持单条/多条 vless:// vmess:// trojan:// ss:// hy2:// 或 Base64 / Clash YAML）</div>
       <div class="row">
         <input id="rawName" type="text" placeholder="分组名称（可选）" style="max-width:260px" />
-        <button class="primary" id="importRawBtn">解析并保存粘贴内容</button>
+        <button class="primary" id="importRawBtn">解析粘贴内容</button>
       </div>
       <textarea id="rawText" placeholder="在此粘贴节点 URI（每行一条）或 Clash YAML / Base64 文本…"></textarea>
     </div>
@@ -124,7 +136,7 @@ tr.disabled td{opacity:.5}
 
   <div class="card">
     <h2>
-      <span>已保存的导入节点 <span class="badge" id="importedCount">0</span></span>
+      <span>导入节点 <span class="badge" id="importedCount">0</span></span>
       <button class="sm" id="clearSelBtn">清空全部勾选</button>
     </h2>
     <div class="toolbar">
@@ -232,7 +244,7 @@ function render() {
       <div class="source-block">
         <div class="source-head">
           <div class="source-title">
-            <span>${esc(src.name)}</span>
+            <span>${esc(src.name)}</span> <span class="badge">${src.remember ? '本机保存' : '仅本次'}</span>
             <span class="pill">${esc(src.format)}</span>
             <span class="muted">显示 ${filtered.length} / ${src.nodes.length} · 更新 ${esc(src.updatedAt)}</span>
           </div>
@@ -251,7 +263,7 @@ function render() {
 
   $('importedCount').textContent = totalVisible;
   $('sourcesWrap').innerHTML = (state.sources || []).length === 0
-    ? '<div class="empty">还没有已保存的导入节点，可在上方导入订阅或粘贴节点链接。</div>'
+    ? '<div class="empty">还没有导入节点，可在上方导入订阅或粘贴节点链接。</div>'
     : srcHtml;
 
   // Manual nodes
@@ -265,7 +277,7 @@ function render() {
           <tr class="${m.selected ? 'selected' : ''}">
             <td><input type="checkbox" ${m.selected ? 'checked' : ''} ${state.running ? 'disabled' : ''} onchange="toggleManual('${esc(m.address)}', this.checked)" /></td>
             <td>${esc(m.label)}</td>
-            <td class="muted">${m.user ? esc(m.user) + (m.hasPassword ? ' · 已填密码' : '') : '无'}</td>
+            <td class="muted">${m.hasUser ? '已填用户名' + (m.hasPassword ? ' · 已填密码' : '') : '无'}</td>
             <td><button class="sm danger" ${state.running ? 'disabled' : ''} onclick="delManual('${esc(m.address)}')">删除</button></td>
           </tr>`).join('')}
         </tbody>
@@ -285,16 +297,16 @@ $('toggleRunBtn').onclick = () => api(state && state.running ? '/api/downloads/s
 $('clearSelBtn').onclick = () => api('/api/nodes/clear-selection', {});
 $('importUrlBtn').onclick = async () => {
   const url = $('subUrl').value.trim(), name = $('subName').value.trim();
-  if (await api('/api/sources/import-url', { url, name })) {
-    $('subUrl').value = ''; $('subName').value = '';
-    showToast('已开始下载并解析订阅，完成后自动保存…', 'ok');
+  if (await api('/api/sources/import-url', { url, name, remember: $('rememberImport').checked })) {
+    $('rememberImport').checked = false; $('subUrl').value = ''; $('subName').value = '';
+    showToast('已开始下载并解析订阅…', 'ok');
   }
 };
 $('importRawBtn').onclick = async () => {
   const text = $('rawText').value, name = $('rawName').value.trim();
-  if (await api('/api/sources/import-raw', { text, name })) {
-    $('rawText').value = ''; $('rawName').value = '';
-    showToast('正在解析粘贴的节点，完成后自动保存…', 'ok');
+  if (await api('/api/sources/import-raw', { text, name, remember: $('rememberImport').checked })) {
+    $('rememberImport').checked = false; $('rawText').value = ''; $('rawName').value = '';
+    showToast('正在解析粘贴的节点…', 'ok');
   }
 };
 $('addManualBtn').onclick = async () => {

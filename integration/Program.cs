@@ -22,6 +22,7 @@ AssemblyLoadContext.Default.Resolving+=(context,n)=>{
 };
 var api=AssemblyLoadContext.Default.LoadFromAssemblyPath(Path.Combine(dal,"Dalamud.dll"));
 var client=AssemblyLoadContext.Default.LoadFromAssemblyPath(Path.Combine(ll,"LightlessSync.dll"));
+Console.WriteLine(client.GetName().Version);var profile=Compatibility.Profile(client);if(args.Length>8&&args[8]=="profile"){Console.WriteLine(profile);return;}
 var hostlib=AssemblyLoadContext.Default.LoadFromAssemblyPath(Path.Combine(ll,"Microsoft.Extensions.Hosting.dll"));
 static object Empty(Assembly a,string type){
     object item=RuntimeHelpers.GetUninitializedObject(a.GetType(type,true)!);
@@ -56,11 +57,24 @@ if (args.Length>8 && args[8]=="tls"){
     body=$"proxies:\n - {{name: first, type: trojan, password: local-fixture, sni: cdn.syncflow.test, server: 127.0.0.1, port: {a}}}\n - {{name: second, type: vless, uuid: 3e5362bd-e53c-4a0d-b3b6-8814aec7d0cf, network: tcp, tls: true, servername: cdn.syncflow.test, server: 127.0.0.1, port: {b}}}";
 }
 FileLane[] Lanes()=>[FileLane.SubscriptionNode("A",engine,hash,body,0),FileLane.SubscriptionNode("B",engine,hash,body,1)];
+var family=args[9];
+if(family!="ipv4")body=body.Replace("127.0.0.1","'::1'").Replace("first,","first, ip-version: ipv6, ");
+if(family=="dns6")body=body.Replace("'::1'","localhost").Replace("second,","second, ip-version: ipv6,");
+if(family=="literal6")body=body.Replace("'::1'","'[::1]'");
+var target=family=="literal6"?"[2001:db8::12]":"cdn.syncflow.test";
+Check(Compatibility.Known(profile)&&!Compatibility.Known(profile+"0"),"recognized file profile, changed fingerprint rejected");
+var invalid=Lanes();
+using(var unexpected=new HttpClient(new SocketsHttpHandler{UseCookies=true,AllowAutoRedirect=false})){
+    Set(service,"_httpClient",unexpected);
+    try{using var refused=new LightlessBridge(exposed,invalid);throw new Exception("unexpected activation");}
+    catch(NotSupportedException){Check(ReferenceEquals(Current(),unexpected),"unreviewed handler stays untouched");}
+    finally{foreach(var lane in invalid)lane.Release();Set(service,"_httpClient",stock);}
+}
 var lanes=Lanes();
 using var link=new LightlessBridge(exposed,lanes);
 Check(link.Bound&&link.Matches(exposed)&&!ReferenceEquals(stock,Current()),"original managed container and API 15 layout matched");
 HttpRequestMessage Get(string path){
-    var r=new HttpRequestMessage(HttpMethod.Get,"https://cdn.syncflow.test/"+path){Version=HttpVersion.Version30,VersionPolicy=HttpVersionPolicy.RequestVersionOrLower};
+    var r=new HttpRequestMessage(HttpMethod.Get,"https://"+target+"/"+path){Version=HttpVersion.Version30,VersionPolicy=HttpVersionPolicy.RequestVersionOrLower};
     r.Headers.AcceptEncoding.ParseAdd("identity");return r;
 }
 async Task<HttpResponseMessage> Headers(string path){

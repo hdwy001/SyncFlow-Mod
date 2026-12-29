@@ -7,11 +7,11 @@ public sealed partial class Plugin
 {
     private readonly List<SavedSource> savedSources = [];
     private string source = "", sourceName = "", rawText = "", filter = "", activeSourceKey = "";
-    private bool showRawImport;
+    private bool showRawImport, rememberImport;
     private int page;
     private const int PageSize = 8;
 
-    private sealed record ImportOutcome(string? ReplaceKey, string Name, string Url, string Content, Reply Result);
+    private sealed record ImportOutcome(string? ReplaceKey, string Name, string Url, string Content, Reply Result, bool Remember);
     private Task<ImportOutcome>? importing;
     private readonly string engine = Path.Combine(Pi.AssemblyLocation.Directory!.FullName, "SyncFlow.Check.exe");
 
@@ -25,7 +25,7 @@ public sealed partial class Plugin
         _ => t.IsCanceled ? "已取消或超时。" : "操作未完成，请核对订阅格式及组件是否完整。"
     };
 
-    private string? StartImportUrl(string urlText, string? customName = null, string? replaceKey = null)
+    private string? StartImportUrl(string urlText, string? customName = null, string? replaceKey = null, bool remember = false)
     {
         if (bridge != null) return "分流运行中，请先停止分流后再导入订阅。";
         if (importing != null || pending != null) return "已有任务正在运行，请稍候。";
@@ -41,12 +41,12 @@ public sealed partial class Plugin
         {
             var text = await Subscription.Fetch(url, stop).ConfigureAwait(false);
             var info = await Subscription.Run(eng, EngineHash.Value, text, "", [], stop).ConfigureAwait(false);
-            return new ImportOutcome(replaceKey, name, urlStr, text, info);
+            return new ImportOutcome(replaceKey, name, urlStr, text, info, remember);
         });
         return null;
     }
 
-    private string? StartImportRaw(string text, string? customName = null)
+    private string? StartImportRaw(string text, string? customName = null, bool remember = false)
     {
         if (bridge != null) return "分流运行中，请先停止分流后再导入节点。";
         if (importing != null || pending != null) return "已有任务正在运行，请稍候。";
@@ -62,7 +62,7 @@ public sealed partial class Plugin
         importing = Task.Run(async () =>
         {
             var info = await Subscription.Run(eng, EngineHash.Value, cleaned, "", [], stop).ConfigureAwait(false);
-            return new ImportOutcome(null, name, "", cleaned, info);
+            return new ImportOutcome(null, name, "", cleaned, info, remember);
         });
         return null;
     }
@@ -72,7 +72,7 @@ public sealed partial class Plugin
         var s = savedSources.FirstOrDefault(x => x.Key == key);
         if (s == null) return "未找到该订阅。";
         if (string.IsNullOrWhiteSpace(s.Url)) return "该来源是粘贴导入的，没有可刷新的订阅链接。";
-        return StartImportUrl(s.Url, s.Name, s.Key);
+        return StartImportUrl(s.Url, s.Name, s.Key, s.Remember);
     }
 
     private void FinishImport()
@@ -85,7 +85,7 @@ public sealed partial class Plugin
             if (!string.IsNullOrEmpty(data.ReplaceKey))
                 existing = savedSources.FirstOrDefault(s => s.Key == data.ReplaceKey);
             else if (!string.IsNullOrEmpty(data.Url))
-                existing = savedSources.FirstOrDefault(s => s.Url.Equals(data.Url, StringComparison.OrdinalIgnoreCase));
+                existing = savedSources.FirstOrDefault(s => s.Remember == data.Remember && s.Url.Equals(data.Url, StringComparison.Ordinal));
 
             var prevSelectedNames = existing == null
                 ? new HashSet<string>(StringComparer.Ordinal)
@@ -126,6 +126,7 @@ public sealed partial class Plugin
             {
                 var created = new SavedSource
                 {
+                    Remember = data.Remember,
                     Key = Guid.NewGuid().ToString("N")[..8],
                     Name = data.Name,
                     Url = data.Url,
@@ -140,7 +141,7 @@ public sealed partial class Plugin
             }
 
             page = 0; last = null;
-            hint = $"已导入并自动保存：{data.Name}（{data.Result.Format}，共 {list.Length} 个节点，可选 {list.Count(n => n.Reason.Length == 0)}）。";
+            hint = $"已导入（{(data.Remember ? "本机保存" : "仅本次")}） {data.Name}（{data.Result.Format}，共 {list.Length} 个节点，可选 {list.Count(n => n.Reason.Length == 0)}）。";
             SaveSources();
         }
         else
@@ -213,18 +214,19 @@ public sealed partial class Plugin
 
     private void SubscriptionUi()
     {
-        ImGui.TextUnformatted("订阅 / 节点导入（自动保存）   /   Clash · Mihomo · Base64 · URI");
+        ImGui.TextUnformatted("订阅 / 节点导入   /   Clash · Mihomo · Base64 · URI");
+        ImGui.Checkbox("在本机明文保存本次导入的订阅链接和节点凭据", ref rememberImport);
         ImGui.SetNextItemWidth(150);
         ImGui.InputTextWithHint("##subname", "名称（可选）", ref sourceName, 64);
         ImGui.SameLine();
         ImGui.SetNextItemWidth(-190);
-        ImGui.InputTextWithHint("##link", "HTTPS 订阅链接（将保存以便下次复用）", ref source, 8193, ImGuiInputTextFlags.Password);
+        ImGui.InputTextWithHint("##link", "HTTPS 订阅链接", ref source, 8193, ImGuiInputTextFlags.Password);
         ImGui.SameLine();
         if (ImGui.Button("导入订阅"))
         {
-            var err = StartImportUrl(source, sourceName);
+            var err = StartImportUrl(source, sourceName, remember: rememberImport);
             if (err != null) hint = err;
-            else { source = ""; sourceName = ""; }
+            else { rememberImport = false; source = ""; sourceName = ""; }
             if (importing != null) return;
         }
         ImGui.SameLine();
@@ -235,18 +237,18 @@ public sealed partial class Plugin
         {
             ImGui.TextDisabled("支持直接粘贴 vless:// / vmess:// / trojan:// / ss:// / hy2:// 多行或 Base64 / Clash YAML：");
             ImGui.InputTextMultiline("##rawimport", ref rawText, 1024 * 256, new Vector2(-1, 90));
-            if (ImGui.Button("解析并保存粘贴节点"))
+            if (ImGui.Button("解析粘贴节点"))
             {
-                var err = StartImportRaw(rawText, sourceName);
+                var err = StartImportRaw(rawText, sourceName, rememberImport);
                 if (err != null) hint = err;
-                else { rawText = ""; sourceName = ""; showRawImport = false; }
+                else { rememberImport = false; rawText = ""; sourceName = ""; showRawImport = false; }
                 if (importing != null) return;
             }
         }
 
         if (savedSources.Count == 0)
         {
-            ImGui.TextDisabled("暂无已保存的导入节点。可在上方导入订阅、粘贴节点，或开启 WebUI 在浏览器中批量管理。");
+            ImGui.TextDisabled("暂无导入节点。可在上方导入订阅、粘贴节点，或开启 WebUI 在浏览器中批量管理。");
             return;
         }
 
@@ -267,7 +269,7 @@ public sealed partial class Plugin
         if (selectedSrc != null)
         {
             int hiddenCnt = selectedSrc.Nodes.Count(n => n.Deleted);
-            ImGui.TextDisabled($"{selectedSrc.Format} · 更新于 {selectedSrc.UpdatedAt.ToLocalTime():MM-dd HH:mm} · 共 {selectedSrc.Nodes.Count - hiddenCnt} 个");
+            ImGui.TextDisabled($"{(selectedSrc.Remember ? "本机保存" : "仅本次")} · {selectedSrc.Format} · 更新于 {selectedSrc.UpdatedAt.ToLocalTime():MM-dd HH:mm} · 共 {selectedSrc.Nodes.Count - hiddenCnt} 个");
             if (!string.IsNullOrWhiteSpace(selectedSrc.Url))
             {
                 ImGui.SameLine();

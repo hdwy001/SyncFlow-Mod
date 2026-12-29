@@ -3,16 +3,12 @@ using System.Net;
 
 namespace SyncFlow;
 
-// Non-public managed layout, pinned to the inspected stock release.
+// Non-public managed layout, verified against reviewed download profiles.
 // No patches to binaries, game processes, global proxies or shared handlers.
 public sealed class LightlessBridge : IDisposable
 {
     private const BindingFlags Flags=BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Instance;
-    private static readonly (Version Version, Guid Mvid)[] Supported=
-    {
-        (new Version(3,3,3,0), new Guid("9c8d9242-c6f4-4787-b500-31b5931a6664")),
-        (new Version(3,3,3,1), new Guid("8992dc8b-852e-4a6d-be74-5160de996d0d")),
-    };
+    public Version? ClientVersion=>plugin.GetType().Assembly.GetName().Version;
     private readonly object owner;
     private readonly FieldInfo clientField;
     private readonly HttpClient original, facade;
@@ -35,9 +31,7 @@ public sealed class LightlessBridge : IDisposable
     {
         plugin=Instance(exposed);
         var type=plugin.GetType();
-        var ver=type.Assembly.GetName().Version;
-        var mvid=type.Module.ModuleVersionId;
-        if(type.FullName!="LightlessSync.Plugin"||!Supported.Any(s=>s.Version==ver && s.Mvid==mvid))throw new NotSupportedException();
+        if(!Compatibility.Accept(type,Get(exposed,"<plugin>P")))throw new NotSupportedException();
         var lifecycle=Get(plugin,"_lifecycle");
         if(Get(lifecycle,"_hostStarted") is not true||Get(lifecycle,"_disposeStarted") is not 0)throw new InvalidOperationException();
         var host=Get(lifecycle,"_host");
@@ -45,6 +39,7 @@ public sealed class LightlessBridge : IDisposable
         var orchestrator=type.Assembly.GetType("LightlessSync.WebAPI.Files.FileTransferOrchestrator",true)!;
         owner=services.GetService(orchestrator)??throw new InvalidOperationException();
         clientField=orchestrator.GetField("_httpClient",Flags)!;
+        if(owner.GetType()!=orchestrator||clientField.FieldType!=typeof(HttpClient)||!clientField.IsInitOnly)throw new NotSupportedException();
         original=(HttpClient)clientField.GetValue(owner)!;
         if(original.GetType()!=typeof(HttpClient) || Get(original,"_handler") is not SocketsHttpHandler h ||
            h.AllowAutoRedirect||h.UseCookies||original.DefaultRequestHeaders.NonValidated.Any(x=>!x.Key.Equals("User-Agent",StringComparison.OrdinalIgnoreCase)))

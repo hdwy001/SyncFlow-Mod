@@ -5,6 +5,7 @@ cd "$(dirname "$0")"
 export CGO_ENABLED=0 GOARCH=amd64
 mkdir -p dist/CN dist/Global
 (cd engine
+if [[ ! -f vendor/modules.txt ]]; then go mod vendor; fi
 GOOS=windows go build -buildvcs=false -mod=vendor -trimpath -ldflags="-s -w" -o ../dist/CN/SyncFlow.Check.exe .
 GOOS=linux go build -buildvcs=false -mod=vendor -trimpath -o ../dist/check-linux .)
 cp dist/CN/SyncFlow.Check.exe dist/Global/

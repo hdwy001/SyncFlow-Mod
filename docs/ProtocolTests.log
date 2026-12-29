@@ -1,3 +1,8 @@
+=== RUN   TestIPv6
+    ipv6_test.go:14: [::1]
+--- PASS: TestIPv6 (0.00s)
+=== RUN   TestFileHosts
+--- PASS: TestFileHosts (0.00s)
 === RUN   TestFormats
     main_test.go:40: adapter ss
     main_test.go:40: adapter vless
@@ -13,10 +18,10 @@
     main_test.go:40: adapter vmess
     main_test.go:40: adapter hysteria2
     main_test.go:40: adapter anytls
---- PASS: TestFormats (0.01s)
+--- PASS: TestFormats (0.03s)
 === RUN   TestLines
 --- PASS: TestLines (0.00s)
 === RUN   TestValidation
 --- PASS: TestValidation (0.00s)
 PASS
-ok  	syncflow.local/check	0.023s
+ok  	syncflow.local/check	0.038s

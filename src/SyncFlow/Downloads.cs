@@ -19,8 +19,8 @@ public sealed partial class Plugin
         {
             if (bridge != null) return null;
             var p = Pi.InstalledPlugins.FirstOrDefault(x => x.InternalName == "LightlessSync" && x.IsLoaded);
-            if (p == null || (p.Version != new Version(3, 3, 3, 0) && p.Version != new Version(3, 3, 3, 1)))
-            { message = "请先加载兼容的 Lightless 3.3.3.0 / 3.3.3.1 稳定版。"; return message; }
+            if (p == null)
+            { message = "请先加载 Lightless。"; return message; }
             if (Total + (addDirect ? 1 : 0) < 2)
             { message = "请至少勾选两个节点，或一个节点和直连。"; return message; }
             if (importing != null || pending != null || stats?.Lanes.Any(l => l.Active > 0) == true)
@@ -47,7 +47,7 @@ public sealed partial class Plugin
         catch (Exception e)
         {
             foreach (var l in lanes) l.Release();
-            message = e is NotSupportedException ? "当前构建或网络组件不兼容，未开启。" : "未连接到 Lightless 文件服务，请等它加载完成后重试。";
+            message = e is NotSupportedException ? "下载逻辑或网络组件未通过兼容检查，继续使用原版。" : "未连接到 Lightless 文件服务，请等它加载完成后重试。";
             return message;
         }
     }
@@ -85,7 +85,7 @@ public sealed partial class Plugin
         if (bridge == null)
         {
             ImGui.TextUnformatted("模组分流   /   已关闭");
-            ImGui.TextWrapped("仅限原版 Lightless 3.3.3.0 / 3.3.3.1。请开启 Lightspeed downloads，并行数至少 2。勾选节点后手动开启。");
+            ImGui.TextWrapped("开启时自动检查 Lightless 3.x 下载逻辑。请开启 Lightspeed downloads，并行数至少 2。勾选节点后手动开启。");
             bool direct = addDirect;
             if (ImGui.Checkbox("加入直连", ref direct)) SetAddDirect(direct);
             ImGui.SameLine(); ImGui.TextUnformatted($"共 {Total + (addDirect ? 1 : 0)} 条线路");
@@ -93,7 +93,7 @@ public sealed partial class Plugin
         }
         else
         {
-            ImGui.TextColored(new Vector4(.50f, .87f, .65f, 1), "模组分流   /   已开启");
+            ImGui.TextColored(new Vector4(.50f, .87f, .65f, 1), $"模组分流   /   已开启    Lightless {bridge.ClientVersion} 已匹配");
             ImGui.SameLine(); if (ImGui.Button("停止并恢复原版")) DisableDownloads("已关闭，现有传输会自然结束。");
             ImGui.TextWrapped("仅分配新建的 Lightspeed 文件直链。认证、上传、排队与续传继续使用原路径。");
         }

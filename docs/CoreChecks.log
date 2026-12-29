@@ -1,12 +1,12 @@
   Determining projects to restore...
-  All projects are up-to-date for restore.
-  CoreChecks -> ./tests/bin/Debug/net10.0/CoreChecks.dll
+  Restored SyncFlow-Mod/tests/CoreChecks.csproj (in 122 ms).
+  CoreChecks -> SyncFlow-Mod/tests/bin/Debug/net10.0/CoreChecks.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:00:02.51
+Time Elapsed 00:00:04.10
 ok 1  SOCKS5 parse
 ok 2  port 80 retained
 ok 3  IPv6 endpoint
@@ -25,32 +25,40 @@ ok 15  invalid target rejected
 ok 16  invalid target rejected
 ok 17  invalid target rejected
 ok 18  invalid target rejected
-ok 19  off by default
-ok 20  no verified adapter
-ok 21  rotate equal routes
-ok 22  reuse free route
-ok 23  next task goes back to host
-ok 24  no secondary route
-ok 25  cancellation is not a failure
-ok 26  subscription query
-ok 27  no credentials in authority
-ok 28  reject plain HTTP
-ok 29  preset accepted
-ok 30  same origin redirect
-ok 31  reject bad response without token
-ok 32  reject bad response without token
-ok 33  reject bad response without token
-ok 34  reject bad response without token
-ok 35  直连 TLS sample cap 1048576 (成功)
-ok 36  http TLS sample cap 1048576 (成功)
-ok 37  socks5 TLS sample cap 1048576 (成功)
-ok 38  engine YAML over stdin
-ok 39  imported 0 download 1048576 成功
-ok 40  imported 1 download 1048576 成功
-ok 41  helper integrity check
-ok 42  SOCKS authentication failure
-ok 43  no redirection
-ok 44  empty body rejected
-PASS 44
-[{'Id': 0, 'Bytes': 65536, 'Millis': 14, 'Status': '成功'}, {'Id': 1, 'Bytes': 65536, 'Millis': 15, 'Status': '成功'}]
+ok 19  IPv6 literal target
+ok 20  excluded IPv6 ::1
+ok 21  excluded IPv6 ::
+ok 22  excluded IPv6 ff02::1
+ok 23  excluded IPv6 fe80::1
+ok 24  excluded IPv6 fc00::1
+ok 25  excluded IPv6 ::ffff:127.0.0.1
+ok 26  excluded IPv6 2001:db8::12%251
+ok 27  off by default
+ok 28  no verified adapter
+ok 29  rotate equal routes
+ok 30  reuse free route
+ok 31  next task goes back to host
+ok 32  no secondary route
+ok 33  cancellation is not a failure
+ok 34  subscription query
+ok 35  no credentials in authority
+ok 36  reject plain HTTP
+ok 37  preset accepted
+ok 38  same origin redirect
+ok 39  reject bad response without token
+ok 40  reject bad response without token
+ok 41  reject bad response without token
+ok 42  reject bad response without token
+ok 43  直连 TLS sample cap 1048576 (成功)
+ok 44  http TLS sample cap 1048576 (成功)
+ok 45  socks5 TLS sample cap 1048576 (成功)
+ok 46  engine YAML over stdin
+ok 47  imported 0 download 1048576 成功
+ok 48  imported 1 download 1048576 成功
+ok 49  helper integrity check
+ok 50  SOCKS authentication failure
+ok 51  no redirection
+ok 52  empty body rejected
+PASS 52
+[{'Id': 0, 'Bytes': 65536, 'Millis': 27, 'Status': '成功'}, {'Id': 1, 'Bytes': 65536, 'Millis': 27, 'Status': '成功'}]
 PASS Trojan TLS and VLESS TCP+TLS (loopback)

@@ -124,7 +124,7 @@ public sealed partial class Plugin : IDalamudPlugin
     {
         try
         {
-            StoreIo.Save(StorePath, new SavedStore { Version = 1, Sources = savedSources });
+            StoreIo.Save(StorePath, new SavedStore { Version = 1, Sources = savedSources.Where(s => s.Remember).ToList() });
         }
         catch { hint = "订阅节点保存失败，本次会话仍可使用。"; }
     }
@@ -250,7 +250,7 @@ public sealed partial class Plugin : IDalamudPlugin
             if (ImGui.Button("开始线路测试"))
             {
                 if (!consent) hint = "请先确认本次测试。";
-                else if (Probe.Target(target) is not { } url) hint = "请填写公开 HTTPS 文件地址，使用域名和 443 端口，不含参数。";
+                else if (Probe.Target(target) is not { } url) hint = "请填写公开 HTTPS 文件地址，使用域名或公网 IPv6 和 443 端口，不含参数。";
                 else if (nodes.Any(n => n.Selected && n.Password.Length > 0 && n.User.Length == 0)) hint = "填写密码时也需要用户名。";
                 else Start(url);
             }

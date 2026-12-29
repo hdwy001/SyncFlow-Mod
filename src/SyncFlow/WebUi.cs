@@ -153,6 +153,16 @@ public sealed partial class Plugin
                 var req = await ReadHttpRequestAsync(stream, ct).ConfigureAwait(false);
                 if (req == null) return;
 
+                if (!req.Headers.TryGetValue("host", out var host) ||
+                    (!host.Equals($"127.0.0.1:{activeWebPort}", StringComparison.OrdinalIgnoreCase) &&
+                     !host.Equals($"localhost:{activeWebPort}", StringComparison.OrdinalIgnoreCase)) ||
+                    (req.Method == "POST" && (!req.Headers.TryGetValue("origin", out var from) ||
+                        !from.Equals($"http://{host}", StringComparison.OrdinalIgnoreCase))))
+                {
+                    await WriteJsonAsync(stream, 403, new { ok = false, error = "仅限本机页面操作" }, ct).ConfigureAwait(false);
+                    return;
+                }
+
                 // Strictly reject cross-origin browser requests to prevent CSRF from other tabs
                 if (req.Headers.TryGetValue("origin", out var origin) && origin.Length > 0)
                 {
@@ -169,6 +179,12 @@ public sealed partial class Plugin
                 if (req.Method == "GET" && (req.Path == "/" || req.Path == "/index.html"))
                 {
                     await WriteResponseAsync(stream, 200, "text/html; charset=utf-8", WebUiHtml.PageBytes, ct).ConfigureAwait(false);
+                    return;
+                }
+
+                if (req.Method == "GET" && req.Path is "/icon.png" or "/favicon.ico")
+                {
+                    await WriteResponseAsync(stream, 200, "image/png", WebUiHtml.IconBytes, ct).ConfigureAwait(false);
                     return;
                 }
 
@@ -194,11 +210,11 @@ public sealed partial class Plugin
 
                 await WriteJsonAsync(stream, 404, new { ok = false, error = "Not Found" }, ct).ConfigureAwait(false);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 try
                 {
-                    await WriteJsonAsync(stream, 500, new { ok = false, error = ex.Message }, ct).ConfigureAwait(false);
+                    await WriteJsonAsync(stream, 500, new { ok = false, error = "本地请求未完成" }, ct).ConfigureAwait(false);
                 }
                 catch { }
             }
@@ -304,8 +320,8 @@ public sealed partial class Plugin
                 "/api/direct" => SetAddDirect(Bool(body, "enabled")),
                 "/api/downloads/start" => EnableDownloads(),
                 "/api/downloads/stop" => StopFromApi(),
-                "/api/sources/import-url" => StartImportUrl(Str(body, "url"), Str(body, "name")),
-                "/api/sources/import-raw" => StartImportRaw(Str(body, "text"), Str(body, "name")),
+                "/api/sources/import-url" => StartImportUrl(Str(body, "url"), Str(body, "name"), remember: Bool(body, "remember")),
+                "/api/sources/import-raw" => StartImportRaw(Str(body, "text"), Str(body, "name"), Bool(body, "remember")),
                 "/api/sources/refresh" => RefreshSavedSource(Str(body, "key")),
                 "/api/sources/delete" => DeleteSource(Str(body, "key")),
                 "/api/sources/restore" => RestoreHiddenNodes(Str(body, "key")),
@@ -367,7 +383,7 @@ public sealed partial class Plugin
             {
                 key = s.Key,
                 name = s.Name,
-                url = s.Url,
+                remember = s.Remember,
                 hasUrl = !string.IsNullOrWhiteSpace(s.Url),
                 format = s.Format,
                 rejected = s.Rejected,
@@ -387,7 +403,7 @@ public sealed partial class Plugin
                 address = n.Route.Persisted,
                 label = n.Route.Label,
                 selected = n.Selected,
-                user = n.User,
+                hasUser = n.User.Length > 0,
                 hasPassword = n.Password.Length > 0,
             }).ToArray()
         };

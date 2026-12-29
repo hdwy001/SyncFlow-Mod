@@ -56,8 +56,8 @@ async def run(tmp):
             await a.gather(copy(r,y),copy(x,w))
         except (OSError,a.IncompleteReadError): pass
         finally: w.close()
-    h=await a.start_server(lambda r,w:relay(r,w,"http"),"127.0.0.1",0)
-    s=await a.start_server(lambda r,w:relay(r,w,"socks"),"127.0.0.1",0)
+    h=await a.start_server(lambda r,w:relay(r,w,"http"),"::1",0)
+    s=await a.start_server(lambda r,w:relay(r,w,"socks"),"::1",0)
     async with src,h,s:
         proc=await a.create_subprocess_exec("dotnet","run","--project",str(root),"--no-build","--",
             *(str(port(k)) for k in (src,h,s)),env=dict(os.environ,SSL_CERT_FILE=crt))

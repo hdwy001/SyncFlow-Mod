@@ -31,7 +31,7 @@ public sealed class FileLane(string name,HttpMessageHandler handler)
     }
 }
 
-// Scoped to Lightless 3.3.3.0 FileTransferOrchestrator, never attached to a shared handler.
+// Scoped to Lightless FileTransferOrchestrator, never attached to a shared handler.
 public sealed class ParallelFiles : HttpMessageHandler
 {
     public readonly FileLane[] Lanes;
@@ -50,8 +50,8 @@ public sealed class ParallelFiles : HttpMessageHandler
     }
     public static bool IsFile(HttpRequestMessage req)
     {
-        if(req.Method!=HttpMethod.Get||req.Content!=null||req.RequestUri is not {IsAbsoluteUri:true,Scheme:"https",Port:443,IsLoopback:false,HostNameType:UriHostNameType.Dns,UserInfo:"",Fragment:""} u || !u.Host.Contains('.'))return false;
-        // Only the anonymous, identity-encoded CDN body in the pinned release matches.
+        if(req.Method!=HttpMethod.Get||req.Content!=null||req.RequestUri is not {IsAbsoluteUri:true,Scheme:"https",Port:443,IsLoopback:false,UserInfo:"",Fragment:""} u || !Probe.DownloadHost(u))return false;
+        // Only the anonymous, identity-encoded CDN body in reviewed releases matches.
         // Preserve Range/If-Range on the original transport so resume decisions stay upstream.
         if(req.Headers.AcceptEncoding.Count!=1||!req.Headers.AcceptEncoding.First().Value.Equals("identity",StringComparison.OrdinalIgnoreCase))return false;
         foreach(var h in req.Headers.NonValidated)

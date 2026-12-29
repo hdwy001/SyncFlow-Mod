@@ -37,13 +37,20 @@ public sealed record Sample(string Label, long Bytes, TimeSpan Duration, string 
 public static class Probe
 {
     public const int Limit = 1024 * 1024;
+    internal static bool DownloadHost(Uri u)
+    {
+        if(u.HostNameType==UriHostNameType.Dns)return u.Host.Contains('.');
+        if(u.HostNameType!=UriHostNameType.IPv6 || u.IdnHost.Contains('%') ||
+            !IPAddress.TryParse(u.IdnHost,out var address))return false;
+        // Unscoped global unicast block only. Node addresses have separate rules.
+        return (address.GetAddressBytes()[0]&0xe0)==0x20;
+    }
     public static Uri? Target(string s)
     {
         if (s == Subscription.PublicTest) return new Uri(s);
         if (s.IndexOfAny(['?', '#', '@', '\\']) >= 0 || s.Any(char.IsControl) ||
             !Uri.TryCreate(s.Trim(), UriKind.Absolute, out var u) || u.Scheme != "https" ||
-            u.UserInfo.Length != 0 || u.IsLoopback || u.HostNameType != UriHostNameType.Dns ||
-            !u.Host.Contains('.') || u.Port != 443) return null;
+            u.UserInfo.Length != 0 || u.IsLoopback || !DownloadHost(u) || u.Port != 443) return null;
         return u;
     }
 
