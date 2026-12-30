@@ -73,12 +73,12 @@ using(var unexpected=new HttpClient(new SocketsHttpHandler{UseCookies=true,Allow
 var lanes=Lanes();
 using var link=new LightlessBridge(exposed,lanes);
 Check(link.Bound&&link.Matches(exposed)&&!ReferenceEquals(stock,Current()),"original managed container and API 15 layout matched");
-HttpRequestMessage Get(string path){
+HttpRequestMessage MakeFileRequest(string path){
     var r=new HttpRequestMessage(HttpMethod.Get,"https://"+target+"/"+path){Version=HttpVersion.Version30,VersionPolicy=HttpVersionPolicy.RequestVersionOrLower};
     r.Headers.AcceptEncoding.ParseAdd("identity");return r;
 }
 async Task<HttpResponseMessage> Headers(string path){
-    using var r=Get(path);
+    using var r=MakeFileRequest(path);
     var response=await Current().SendAsync(r,HttpCompletionOption.ResponseHeadersRead);
     response.EnsureSuccessStatusCode();return response;
 }
@@ -102,7 +102,7 @@ foreach(var path in new[]{"a.tex?sig=fixture","b.mdl?sig=fixture"}){
 }
 Check(lanes.All(l=>l.Completed==2),"same-load rotation continues");
 foreach(var tag in new[]{"auth","cookie","range","ordinary","upload","post","unknown-header","head"}){
-    using var req=Get(tag);
+    using var req=MakeFileRequest(tag);
     switch(tag){
         case "auth":req.Headers.Authorization=new("Bearer","test-only");break;
         case "cookie":req.Headers.TryAddWithoutValidation("Cookie","fixture=yes");break;
@@ -123,7 +123,7 @@ using(var unfinished=await Headers("drain")){
 }
 using(var later=await Headers("after")) Check(later.StatusCode==HttpStatusCode.NoContent,"original still usable");
 using(var link2=new LightlessBridge(exposed,Lanes())){
-    using(var fail=Get("fail")){
+    using(var fail=MakeFileRequest("fail")){
         using var response=await Current().SendAsync(fail);
         Check(response.StatusCode==HttpStatusCode.Forbidden&&!link2.Router.Active,"failed request preserved, no silent replay");
     }

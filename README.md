@@ -55,7 +55,7 @@ https://raw.githubusercontent.com/hdwy001/SyncFlow-Mod/main/pluginmaster.json
 
 ## 构建与验证
 
-[使用说明](docs/使用说明.txt) · [兼容判断、构建与测试](docs/Compatibility.md) · [本地传输记录](docs/BridgeChecks.log) · [WebUI 检查](docs/WebChecks.log)
+[使用说明](docs/使用说明.txt) · [兼容判断、构建与测试](docs/Compatibility.md) · [0.6.0 本地验证记录](docs/verification.txt)
 
 构建需要 .NET 10 SDK、Go 1.25.5 和对应的卫月依赖。Git 仓库不含 vendor，首次构建需下载 Go 依赖。源码压缩包附带 vendor。国服和国际服都已编译，本地测试未启动游戏或连接真实模组服务器，公网 IPv6 和晚高峰性能仍需实机验证。
 
