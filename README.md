@@ -8,15 +8,17 @@
 
 ## 获取插件
 
-- **主分支为 0.4.0-Mod 实验版**，合并了下载兼容检查、IPv6、订阅分组、手填节点和本地 WebUI。
-- [已发布版本](../../releases/latest)以 [pluginmaster.json](pluginmaster.json) 中的版本和下载地址为准。合并源码不会自动更新安装包。
+- **卫月国服订阅版现为 [0.6.0-Mod](https://github.com/hdwy001/SyncFlow-Mod/releases/tag/v0.6.0-mod)**。在卫月插件安装器检查更新，无需更换订阅地址。可查看[本版源码](https://github.com/hdwy001/SyncFlow-Mod/tree/v0.6.0-mod)和[验证记录](https://github.com/hdwy001/SyncFlow-Mod/blob/v0.6.0-mod/docs/verification.txt)。
+- 0.6.0 新增独立的[月海主站登录加速](https://github.com/hdwy001/SyncFlow-Mod/blob/v0.6.0-mod/docs/Login.zh-CN.md)，默认关闭。月海服务线路选 Automatic，输入 `/syncflow`，勾选可信节点，展开「登录加速」并检测。支持已核对的 3.3.3.0、3.3.3.7 登录组件。尚未验证真实账号的公网长期表现。
 - 使用自定义插件库时，在卫月设置中添加以下地址。若已经手动装了开发版，请避免重复加载。
 
 ```text
 https://raw.githubusercontent.com/hdwy001/SyncFlow-Mod/main/pluginmaster.json
 ```
 
-## 开始使用
+## 下载分流设置
+
+主分支保留 0.4.0 源码。下列说明适用于下载功能。0.6.0 的下载分流另支持按实际下载主机自动选路。
 
 1. 在 Lightless 打开 Lightspeed downloads，把最大并行下载数设为至少 2。初次建议 3 或 4。
 2. 游戏内输入 `/syncflow`。导入 Clash / Mihomo HTTPS 订阅、粘贴节点文本，或手填 HTTP / SOCKS5。也可点“开启 WebUI”和“浏览器打开”进行管理。

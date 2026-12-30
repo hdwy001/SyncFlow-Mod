@@ -3,9 +3,9 @@
     "Author": "SyncFlow (Mod by hdwy001)",
     "Name": "SyncFlow · 模组分流",
     "InternalName": "SyncFlow",
-    "AssemblyVersion": "0.3.1.0",
-    "Description": "输入 /syncflow。支持 Lightless 3.3.3.0 / 3.3.3.1，支持订阅与节点持久化保存、粘贴导入、单节点增删，以及可选开启本地 WebUI（127.0.0.1）在浏览器中可视化管理。",
-    "Punchline": "将 Lightless 3.3.3.0 / 3.3.3.1 的并发直链下载分配给多个出口（支持节点保存与 WebUI）。",
+    "AssemblyVersion": "0.6.0.0",
+    "Description": "在游戏内输入 /syncflow。勾选可信节点，可分别开启登录加速与下载分流。登录加速默认关闭，支持已核对的月海 3.3.3.0、3.3.3.7 主站登录组件，月海服务线路请选 Automatic。支持 IPv6、订阅分组、手填节点和本地 WebUI。",
+    "Punchline": "月海主站登录优选，模组下载按主机自动分流。",
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
     "RepoUrl": "https://github.com/hdwy001/SyncFlow-Mod",
@@ -16,10 +16,11 @@
     ],
     "IsHide": false,
     "IsTestingExclusive": false,
-    "LastUpdate": 1798464217,
-    "DownloadLinkInstall": "https://github.com/hdwy001/SyncFlow-Mod/releases/download/v0.3.1-mod/latest.zip",
-    "DownloadLinkUpdate": "https://github.com/hdwy001/SyncFlow-Mod/releases/download/v0.3.1-mod/latest.zip",
-    "DownloadLinkTesting": "https://github.com/hdwy001/SyncFlow-Mod/releases/download/v0.3.1-mod/latest.zip",
-    "IconUrl": "https://raw.githubusercontent.com/hdwy001/SyncFlow-Mod/main/assets/icon.png"
+    "LastUpdate": 1798640443,
+    "DownloadLinkInstall": "https://github.com/hdwy001/SyncFlow-Mod/releases/download/v0.6.0-mod/latest.zip?download=1",
+    "DownloadLinkUpdate": "https://github.com/hdwy001/SyncFlow-Mod/releases/download/v0.6.0-mod/latest.zip?download=1",
+    "DownloadLinkTesting": "https://github.com/hdwy001/SyncFlow-Mod/releases/download/v0.6.0-mod/latest.zip?download=1",
+    "IconUrl": "https://raw.githubusercontent.com/hdwy001/SyncFlow-Mod/main/assets/icon.png",
+    "Changelog": "0.6.0 国服版新增可选登录加速。通过三轮就绪检查后择优固定节点，线路异常时后续请求恢复原路径。下载按主机独立选路。登录功能已完成本地模拟验证，尚未验证真实账号长期表现。"
   }
 ]
