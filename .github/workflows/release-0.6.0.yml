@@ -1,0 +1,29 @@
+name: Publish SyncFlow 0.6.0 CN
+on:
+  push:
+    branches: ['release/0.6.0-mod']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'hdwy001/SyncFlow-Mod'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify the exact tested CN package
+        run: |
+          set -euo pipefail
+          cat release-input/cn-part-00 release-input/cn-part-01 > latest.zip
+          echo '6dbd93b3cb9abae4149d426c81f96a83ecb1d952892a16376c1982f33bfe7c4d  latest.zip' | sha256sum -c -
+          unzip -t latest.zip
+          unzip -p latest.zip SyncFlow.json | jq -e '.InternalName == "SyncFlow" and .AssemblyVersion == "0.6.0.0" and .DalamudApiLevel == 15'
+          unzip -p latest.zip SyncFlow.Check.exe | sha256sum | grep -q '^417b1e1a3c66a98a31283685a262a94d6204e4a6f1939fd1018f3affd2abd3ab '
+      - name: Publish verified asset for the existing Dalamud feed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create v0.6.0-mod latest.zip --target 571e44c81755e2fa2799164746e999d764d991a6 --title "SyncFlow 0.6.0-Mod · 国服" --notes-file release-input/notes.md
