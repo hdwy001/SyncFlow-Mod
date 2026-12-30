@@ -8,9 +8,11 @@
 
 ## 获取插件
 
-- **卫月国服订阅版现为 [0.7.0-Mod](https://github.com/hdwy001/SyncFlow-Mod/releases/tag/v0.7.0-mod)**。在卫月插件安装器检查更新，无需更换订阅地址。可查看[本版源码](https://github.com/hdwy001/SyncFlow-Mod/tree/v0.7.0-mod)和[验证记录](https://github.com/hdwy001/SyncFlow-Mod/blob/v0.7.0-mod/docs/verification.txt)。
-- 输入 `/syncflow`，停止分流后，点「测速择优并开启下载」。默认测试已勾选的节点，可改为全部可用节点。请确认节点可信，Cloudflare 两轮测速每条合计最多下载 1 MiB 样本。默认最多选 3 条，测速失败或取消会保留原勾选。实际速度取决于下载主机和本地带宽。
-- [月海主站登录加速](https://github.com/hdwy001/SyncFlow-Mod/blob/v0.7.0-mod/docs/Login.zh-CN.md)默认关闭。月海服务线路选 Automatic，勾选可信节点，点「测试主站并自动择优登录」。已补上 3.3.3.1 已知构建的登录识别。3.3.3.0 和 3.3.3.7 通过本地程序集检查，3.3.3.1 仅验证已知构建标识。尚未验证真实账号的公网长期表现。
+- **卫月国服订阅版现为 [0.8.0-Mod](https://github.com/hdwy001/SyncFlow-Mod/releases/tag/v0.8.0-mod)**。在卫月插件安装器检查更新，无需更换订阅地址。可查看[本版源码](https://github.com/hdwy001/SyncFlow-Mod/tree/v0.8.0-mod)和[验证记录](https://github.com/hdwy001/SyncFlow-Mod/blob/v0.8.0-mod/docs/verification.txt)。
+- 登录月海并开启 Lightspeed downloads，输入 `/syncflow`。先停止旧分流，选好可信节点，点「月海专属测速并开启分流」。插件自动读取当前月海下载目录，每个下载主机分别选出最快且稳定的线路，本轮保持固定。默认只测勾选的节点，也可以选择全部可用节点。
+- 每个主机与每个候选节点读取两轮共 1 MiB 样本，另有连接与预读开销。未测通的主机走原版，停止后可重测。专属测速不改变登录勾选。通用测速仍用 Cloudflare，供单独初筛使用。
+- 已完成本地 IPv6 订阅导入和传输测试，覆盖 YAML、节点链接及 Base64。详见[使用说明](https://github.com/hdwy001/SyncFlow-Mod/blob/v0.8.0-mod/README.md)。
+- [月海主站登录加速](https://github.com/hdwy001/SyncFlow-Mod/blob/v0.8.0-mod/docs/Login.zh-CN.md)默认关闭。月海服务线路选 Automatic，勾选可信节点，点「测试主站并自动择优登录」。已补上 3.3.3.1 已知构建的登录识别。3.3.3.0 和 3.3.3.7 通过本地程序集检查，3.3.3.1 仅验证已知构建标识。尚未验证真实账号的公网长期表现。
 - 使用自定义插件库时，在卫月设置中添加以下地址。若已经手动装了开发版，请避免重复加载。
 
 ```text
@@ -19,11 +21,11 @@ https://raw.githubusercontent.com/hdwy001/SyncFlow-Mod/main/pluginmaster.json
 
 ## 下载分流设置
 
-主分支保留 0.4.0 源码。下列说明适用于下载功能。0.7.0 的下载分流另支持按实际下载主机自动选路。
+主分支保留 0.4.0 源码。下列说明适用于下载功能。0.8.0 的下载分流另支持按实际下载主机自动选路。
 
 1. 在 Lightless 打开 Lightspeed downloads，把最大并行下载数设为至少 2。初次建议 3 或 4。
 2. 游戏内输入 `/syncflow`。导入 Clash / Mihomo HTTPS 订阅、粘贴节点文本，或手填 HTTP / SOCKS5。也可点“开启 WebUI”和“浏览器打开”进行管理。
-3. 可自动测速择优，或手动勾选 1～5 条可信线路，点“开启分流”。最多同时选 5 个代理，另可加入直连。已有的传输会沿用原路径。
+3. 专属测速会自动开启分流。手动分流可勾选 1～5 条可信线路，另可加入直连，按忙闲分配。已有的传输会沿用原路径。
 4. 在多人同时加载未缓存文件时，观察“峰值同时使用”和各线路“已读 MiB”。峰值至少为 2 且两条线路都有流量，说明多条线路参与了下载。
 
 ## 0.4.0 的兼容范围
