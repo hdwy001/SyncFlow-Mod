@@ -131,5 +131,19 @@ using(var link2=new LightlessBridge(exposed,Lanes())){
     Check(fallback.StatusCode==HttpStatusCode.NoContent&&link2.Router.Eligible==1,"next download goes to stock handler");
 }
 Check(ReferenceEquals(Current(),stock),"restore after error");
+if(family=="ipv4" && args[8]=="basic"){
+    using var adaptive=new LightlessBridge(exposed,Lanes(),new RoutingOptions(true,60));
+    foreach(var (address,winner) in new[]{("cdn.syncflow.test",0),("other.syncflow.test",1)}){
+        target=address;
+        for(int turn=0;turn<3;turn++){
+            using var response=await Headers("a.tex?sig=fixture");
+            Check(Convert.ToHexString(SHA256.HashData(await Read(response)))==args[6],"adaptive payload integrity");
+        }
+        var result=adaptive.Router.Snapshot().Single(x=>x.Host==address);
+        Check(result.Best==winner&&result.Last==winner&&result.Lanes[winner].Samples==2,
+            $"adaptive {address} picked lane {winner+1} under asymmetric delay");
+    }
+    Check(adaptive.Router.Eligible==6&&adaptive.Router.Snapshot().Length==2,"two isolated hosts, six downloads");
+}
 Console.WriteLine("PASS "+count);
 sealed class OneService(object service):IServiceProvider{public object? GetService(Type t)=>service.GetType()==t?service:null;}

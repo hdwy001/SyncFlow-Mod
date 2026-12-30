@@ -10,7 +10,7 @@ async def run(tmp,dal,encrypted,family):
     print(dal,family,encrypted,flush=True)
     crt=tmp+"/crt.pem"; key=tmp+"/key.pem"
     subprocess.run(["openssl","req","-x509","-newkey","rsa:2048","-nodes","-keyout",key,"-out",crt,
-         "-days","1","-subj","/CN=cdn.syncflow.test","-addext","subjectAltName=DNS:cdn.syncflow.test,IP:2001:db8::12"],stderr=subprocess.DEVNULL,check=True)
+         "-days","1","-subj","/CN=cdn.syncflow.test","-addext","subjectAltName=DNS:cdn.syncflow.test,DNS:other.syncflow.test,IP:2001:db8::12"],stderr=subprocess.DEVNULL,check=True)
     sslctx=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     sslctx.load_cert_chain(crt,key)
     files=[os.urandom(1572864),os.urandom(1572864)]
@@ -67,7 +67,8 @@ async def run(tmp,dal,encrypted,family):
                 w.write(b"\0\0")
             elif kind=="HTTP":
                 data=await r.readuntil(b'\r\n\r\n')
-                assert data.startswith(b'CONNECT [2001:db8::12]:443 ' if literal else b'CONNECT cdn.syncflow.test:443 '),data[:60]
+                assert data.startswith(b'CONNECT [2001:db8::12]:443 ' if literal else (b'CONNECT cdn.syncflow.test:443 ',b'CONNECT other.syncflow.test:443 ')),data[:60]
+                if b'other.syncflow.test' in data:await a.sleep(.5)
                 assert b'fixture' not in data
                 w.write(b'HTTP/1.1 200 Connection Established\r\n\r\n')
             else:
@@ -76,7 +77,10 @@ async def run(tmp,dal,encrypted,family):
                 w.write(b'\5\0')
                 assert await r.readexactly(4)==(b'\5\1\0\4' if literal else b'\5\1\0\3')
                 if literal:assert await r.readexactly(16)==ip
-                else:assert await field()==b'cdn.syncflow.test'
+                else:
+                    dest=await field()
+                    assert dest in [b'cdn.syncflow.test',b'other.syncflow.test']
+                    if family=="ipv4" and dest==b'cdn.syncflow.test':await a.sleep(.5)
                 assert await r.readexactly(2)==b'\1\xbb'
                 w.write(b'\5\0\0\1\x7f\0\0\1\0\0')
             routes.add(kind);sockets.append(kind);x,y=await a.open_connection("127.0.0.1",port(src))

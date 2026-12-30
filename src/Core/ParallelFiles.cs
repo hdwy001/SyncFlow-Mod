@@ -1,5 +1,4 @@
 using System.Net;
-using System.Diagnostics;
 using System.Reflection;
 namespace SyncFlow;
 
@@ -32,7 +31,7 @@ public sealed class FileLane(string name,HttpMessageHandler handler)
 }
 
 // Scoped to Lightless FileTransferOrchestrator, never attached to a shared handler.
-public sealed class ParallelFiles : HttpMessageHandler
+public sealed partial class ParallelFiles : HttpMessageHandler
 {
     public readonly FileLane[] Lanes;
     private readonly HttpMessageInvoker origin;
@@ -42,11 +41,13 @@ public sealed class ParallelFiles : HttpMessageHandler
     public int Peak, Bypassed, Eligible;
     public string Reason {get;private set;}="";
     public bool Active {get {lock(gate)return !ended;}}
-    public ParallelFiles(HttpMessageHandler original,FileLane[] lanes)
+    public ParallelFiles(HttpMessageHandler original,FileLane[] lanes,RoutingOptions? options=null,TimeProvider? time=null)
     {
         if(lanes.Length<2 || lanes.Length>6)throw new ArgumentOutOfRangeException(nameof(lanes));
         origin=new HttpMessageInvoker(original,disposeHandler:false);
         Lanes=lanes;
+        routing=options??new RoutingOptions(false);
+        clock=time??TimeProvider.System;
     }
     public static bool IsFile(HttpRequestMessage req)
     {
@@ -71,38 +72,29 @@ public sealed class ParallelFiles : HttpMessageHandler
             foreach(var lane in Lanes)lane.Release();
         }
     }
-    private FileLane? Reserve()
-    {
-        lock(gate){
-            if(ended)return null;
-            int best=next;
-            for(int step=1;step<Lanes.Length;step++){
-                int i=(next+step)%Lanes.Length;
-                if(Lanes[i].Active<Lanes[best].Active)best=i;
-            }
-            next=(best+1)%Lanes.Length;
-            Lanes[best].Active++;
-            Eligible++;
-            Peak=Math.Max(Peak,Lanes.Count(l=>l.Active>0));
-            return Lanes[best];
-        }
-    }
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage req,CancellationToken ct)
     {
-        if(IsFile(req) && Reserve() is {} lane)return RouteFile(lane,req,ct);
+        if(IsFile(req) && Reserve(req.RequestUri!.IdnHost.TrimEnd('.')) is {} lane)return RouteFile(lane,req,ct);
         Interlocked.Increment(ref Bypassed);
         return origin.SendAsync(req,ct);
     }
-    private async Task<HttpResponseMessage> RouteFile(FileLane lane,HttpRequestMessage req,CancellationToken ct)
+    private async Task<HttpResponseMessage> RouteFile(Pick pick,HttpRequestMessage req,CancellationToken ct)
     {
-        long start=Stopwatch.GetTimestamp();
+        var lane=Lanes[pick.Index];
+        long start=clock.GetTimestamp();
+        double headerMs=0;
         int released=0;
-        void Finish(bool ok,bool cancelled,string why)
+        void Finish(bool ok,bool cancelled,string why,long bytes=0)
         {
             if(Interlocked.Exchange(ref released,1)!=0)return;
             lock(gate){
                 lane.Active--;
-                lane.LastMilliseconds=(long)Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+                long now=clock.GetTimestamp();
+                double elapsed=clock.GetElapsedTime(start,now).TotalMilliseconds;
+                lane.LastMilliseconds=(long)elapsed;
+                var sample=pick.Group.Data[pick.Index];
+                sample.Active--;
+                if(ok&&bytes>0&&!ended)sample.Observe(now,headerMs,elapsed,bytes);
                 if(ok)lane.Completed++;
                 else if(cancelled)lane.Cancelled++;
                 else {lane.Failures++; if(!ended){ended=true;Reason=why;}}
@@ -117,6 +109,7 @@ public sealed class ParallelFiles : HttpMessageHandler
             };
             foreach(var h in req.Headers.NonValidated)copy.Headers.TryAddWithoutValidation(h.Key,h.Value);
             response=await lane.Transport.SendAsync(copy,ct).ConfigureAwait(false);
+            headerMs=clock.GetElapsedTime(start).TotalMilliseconds;
             response.RequestMessage=req;
             if(!response.IsSuccessStatusCode){
                 var code=(int)response.StatusCode;
@@ -144,31 +137,31 @@ public sealed class ParallelFiles : HttpMessageHandler
 }
 
 internal sealed class CountedBody(Stream source,HttpContent original,FileLane lane,long? expected,
-    Action<bool,bool,string> finish):Stream
+    Action<bool,bool,string,long> finish):Stream
 {
     private long received;
     private int closed;
     private int Add(int n,int asked)
     {
         if(n>0){received+=n;Interlocked.Add(ref lane.Bytes,n);}
-        else if(asked>0)finish(received>0&&(!expected.HasValue||received==expected),false,"文件响应不完整，新请求恢复原版");
+        else if(asked>0)finish(received>0&&(!expected.HasValue||received==expected),false,"文件响应不完整，新请求恢复原版",received);
         return n;
     }
     public override async ValueTask<int> ReadAsync(Memory<byte> b,CancellationToken ct=default)
     {
         try{return Add(await source.ReadAsync(b,ct).ConfigureAwait(false),b.Length);}
-        catch{finish(false,ct.IsCancellationRequested,"文件读取失败，新请求恢复原版");throw;}
+        catch{finish(false,ct.IsCancellationRequested,"文件读取失败，新请求恢复原版",received);throw;}
     }
     public override Task<int> ReadAsync(byte[] b,int o,int n,CancellationToken ct)=>ReadAsync(b.AsMemory(o,n),ct).AsTask();
     public override int Read(byte[] b,int o,int n)
     {
         try{return Add(source.Read(b,o,n),n);}
-        catch{finish(false,false,"文件读取失败，新请求恢复原版");throw;}
+        catch{finish(false,false,"文件读取失败，新请求恢复原版",received);throw;}
     }
     protected override void Dispose(bool disposing)
     {
         if(disposing && Interlocked.Exchange(ref closed,1)==0){
-            try{original.Dispose();}finally{finish(received>0&&received==expected,true,"");}
+            try{original.Dispose();}finally{finish(received>0&&received==expected,true,"",received);}
         }
         base.Dispose(disposing);
     }

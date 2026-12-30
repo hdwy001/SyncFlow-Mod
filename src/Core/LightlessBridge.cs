@@ -27,7 +27,7 @@ public sealed class LightlessBridge : IDisposable
     }
     private readonly object plugin;
     public bool Matches(object exposed)=>ReferenceEquals(Instance(exposed),plugin) && Bound;
-    public LightlessBridge(object exposed,FileLane[] lanes)
+    public LightlessBridge(object exposed,FileLane[] lanes,RoutingOptions? options=null)
     {
         plugin=Instance(exposed);
         var type=plugin.GetType();
@@ -44,7 +44,7 @@ public sealed class LightlessBridge : IDisposable
         if(original.GetType()!=typeof(HttpClient) || Get(original,"_handler") is not SocketsHttpHandler h ||
            h.AllowAutoRedirect||h.UseCookies||original.DefaultRequestHeaders.NonValidated.Any(x=>!x.Key.Equals("User-Agent",StringComparison.OrdinalIgnoreCase)))
             throw new NotSupportedException();
-        Router=new ParallelFiles(h,lanes);
+        Router=new ParallelFiles(h,lanes,options);
         facade=new HttpClient(Router){Timeout=original.Timeout,DefaultRequestVersion=original.DefaultRequestVersion,
           DefaultVersionPolicy=original.DefaultVersionPolicy,MaxResponseContentBufferSize=original.MaxResponseContentBufferSize};
         foreach(var header in original.DefaultRequestHeaders.NonValidated)

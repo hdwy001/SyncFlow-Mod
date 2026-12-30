@@ -39,7 +39,9 @@ public sealed partial class Plugin
                 lanes.Add(FileLane.Manual(node.Route, node.User.Length == 0 ? null : new NetworkCredential(node.User, node.Password)));
             if (addDirect) lanes.Add(FileLane.Manual(Route.Direct));
 
-            bridge = new LightlessBridge(p, lanes.ToArray());
+            bridge = new LightlessBridge(p, lanes.ToArray(), new RoutingOptions(adaptive, refreshSeconds));
+            routingSession = Guid.NewGuid().ToString("N");
+            nextView = 0;
             stats = bridge.Router;
             message = "";
             return null;
@@ -86,6 +88,7 @@ public sealed partial class Plugin
         {
             ImGui.TextUnformatted("模组分流   /   已关闭");
             ImGui.TextWrapped("开启时自动检查 Lightless 3.x 下载逻辑。请开启 Lightspeed downloads，并行数至少 2。勾选节点后手动开启。");
+            RoutingSettings();
             bool direct = addDirect;
             if (ImGui.Checkbox("加入直连", ref direct)) SetAddDirect(direct);
             ImGui.SameLine(); ImGui.TextUnformatted($"共 {Total + (addDirect ? 1 : 0)} 条线路");
@@ -116,6 +119,7 @@ public sealed partial class Plugin
             }
             ImGui.EndTable();
         }
+        if (bridge != null) HostPanel();
         ImGui.TextDisabled("按响应体统计，非角色数或校验结果。缓存命中不会增加计数。");
     }
 }

@@ -94,6 +94,18 @@ tr.disabled td{opacity:.5}
 
   <div id="toast" class="toast"></div>
 
+  <div class="card">
+    <h2>下载选路 <span class="muted" id="hostCount"></span></h2>
+    <div class="actions">
+      <label class="toggle"><input type="checkbox" id="adaptive" /> 按下载主机自动选路</label>
+      <label>重新采样间隔 <select id="refreshSeconds">
+        <option value="60">1 分钟</option><option value="180">3 分钟</option><option value="600">10 分钟</option>
+      </select></label>
+    </div>
+    <p class="muted" id="routeHint"></p>
+    <div id="hosts"></div>
+  </div>
+
   <div id="statsCard" class="card" style="display:none">
     <h2>实时分流统计 <span class="muted" id="statsMeta"></span></h2>
     <table>
@@ -182,8 +194,43 @@ function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
+function updateRouting() {
+  api('/api/routing', {adaptive:$('adaptive').checked,seconds:Number($('refreshSeconds').value)});
+}
+$('adaptive').onchange = $('refreshSeconds').onchange = updateRouting;
+$('hosts').onclick = event => {
+  const button = event.target.closest('button[data-action]');
+  if (!button) return;
+  const {host,action,index} = button.dataset;
+  api('/api/host', {session:state.routingSession,host,action,index:Number(index ?? -1)});
+};
+function renderRouting() {
+  $('adaptive').checked = state.adaptive;
+  $('adaptive').disabled = state.running;
+  $('refreshSeconds').value = String(state.refreshSeconds);
+  $('refreshSeconds').disabled = state.running || !state.adaptive;
+  const hosts = state.hosts || [];
+  $('hostCount').textContent = state.running ? ('本轮已记录 ' + hosts.length + ' 个主机') : '';
+  $('routeHint').textContent = (state.adaptive ? '只用正常下载采样。到期后等新文件，不额外发请求。' : '均衡模式优先分给空闲线路。') +
+    (state.running ? ' 仅影响后续文件。固定线路只在本轮生效，重新学习保留固定设置。' : ' 选好线路后手动开启分流。');
+  const html = hosts.map(h => {
+    const label = id => id >= 0 ? (id+1)+' · '+esc(h.Lanes[id].Name) : id === -2 ? '原版' : '等待采样';
+    const btn = (action,text,idx,active) => `<button data-host="${esc(h.Host)}" data-action="${action}" data-index="${idx}" ${active?'disabled':''}>${text}</button>`;
+    return `<h3>${esc(h.Host)}</h3>
+      <p>最近 ${label(h.Last)}（${esc(h.Reason)}） · 预计最快 ${label(h.Best)}</p>
+      <div class="actions">${btn('auto',h.Policy===-1?'已跟随全局':'跟随全局',-1,h.Policy===-1)}
+      ${btn('stock',h.Policy===-2?'已用原版':'走原版',-2,h.Policy===-2)} ${btn('reset','重新学习',-1,false)}</div>
+      <table><thead><tr><th>线路</th><th>进行中</th><th>样本</th><th>响应 ms</th><th>MiB/s</th><th>操作</th></tr></thead>
+      <tbody>${h.Lanes.map(l=>`<tr><td>${label(l.Index)}</td><td>${l.Active}</td><td>${l.Samples}</td>
+        <td>${l.Samples?l.HeaderMs:'—'}</td><td>${l.MiBps||'—'}</td>
+        <td>${btn('pin',h.Policy===l.Index?'已固定':'固定',l.Index,h.Policy===l.Index)}</td></tr>`).join('')}</tbody></table>`;
+  }).join('');
+  if ($('hosts').innerHTML !== html) $('hosts').innerHTML = html;
+}
+
 function render() {
   if (!state) return;
+  renderRouting();
   $('llStatus').textContent = state.lightless + (state.importing ? '  ·  正在解析导入…' : '');
   const rb = $('runBadge');
   rb.textContent = state.running ? '分流运行中' : (state.importing ? '导入中…' : '已关闭');

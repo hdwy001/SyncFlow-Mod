@@ -317,6 +317,8 @@ public sealed partial class Plugin
         {
             string? err = path switch
             {
+                "/api/routing" => ChangeRouting(Bool(body,"adaptive"), Int(body,"seconds")),
+                "/api/host" => ChangeHost(Str(body,"session"), Str(body,"host"), Str(body,"action"), Int(body,"index")),
                 "/api/direct" => SetAddDirect(Bool(body, "enabled")),
                 "/api/downloads/start" => EnableDownloads(),
                 "/api/downloads/stop" => StopFromApi(),
@@ -358,6 +360,10 @@ public sealed partial class Plugin
             importing = importing != null,
             testing = pending != null,
             addDirect,
+            adaptive,
+            refreshSeconds,
+            routingSession,
+            hosts = bridge?.Router.Snapshot() ?? [],
             totalSelected = Total,
             maxSelected = MaxSelectedProxies,
             totalLanes = Total + (addDirect ? 1 : 0),

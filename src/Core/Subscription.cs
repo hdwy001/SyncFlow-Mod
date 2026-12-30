@@ -35,7 +35,7 @@ public static class Subscription
     {
         if(Link(url.AbsoluteUri)==null) throw new ImportError("请使用 HTTPS 订阅链接。");
         using var http=new HttpClient(transport,false);
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("clash.meta/1.19.36 SyncFlow/0.4");
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("clash.meta/1.19.36 SyncFlow/0.5");
         using var timer=CancellationTokenSource.CreateLinkedTokenSource(ct);
         timer.CancelAfter(TimeSpan.FromSeconds(24));
         var token=timer.Token;
