@@ -14,13 +14,13 @@ public sealed class LightlessBridge : IDisposable
     private readonly HttpClient original, facade;
     public ParallelFiles Router {get;}
     public bool Bound=>ReferenceEquals(clientField.GetValue(owner),facade);
-    private static object Get(object o,string name)
+    internal static object Get(object o,string name)
     {
         for(var t=o.GetType();t!=null;t=t.BaseType)
             if(t.GetField(name,Flags|BindingFlags.DeclaredOnly) is {} f)return f.GetValue(o)??throw new InvalidOperationException();
         throw new MissingFieldException();
     }
-    private static object Instance(object exposed)
+    internal static object Instance(object exposed)
     {
         if(exposed.GetType().FullName!="Dalamud.Plugin.ExposedPlugin")throw new NotSupportedException();
         return Get(Get(exposed,"<plugin>P"),"instance");

@@ -7,6 +7,8 @@ void Check(bool ok, string title)
     if (!ok) throw new Exception(title);
     Console.WriteLine($"ok {++count}  {title}");
 }
+if (args.Length == 2 && args[0]=="login-loop") { await LoginTests.Loop(args[1]); return; }
+await LoginTests.Run(Check);
 await AdaptiveChecks.Run(Check);
 Check(Route.Parse("socks5://127.0.0.1:1080")?.Persisted=="socks5://127.0.0.1:1080","SOCKS5 parse");
 Check(Route.Parse("http://proxy.test:80")?.Persisted=="http://proxy.test:80","port 80 retained");

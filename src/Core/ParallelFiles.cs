@@ -10,21 +10,21 @@ public sealed class FileLane(string name,HttpMessageHandler handler)
     internal void Release()=>Interlocked.Exchange(ref transport,null)?.Dispose();
     public int Active, Completed, Failures, Cancelled;
     public long Bytes, LastMilliseconds;
-    private static SocketsHttpHandler Base() => new(){
+    private static SocketsHttpHandler Base(bool login) => new(){
         UseCookies=false,AllowAutoRedirect=false,UseProxy=false,AutomaticDecompression=DecompressionMethods.None,
-        ConnectTimeout=TimeSpan.FromSeconds(13),MaxConnectionsPerServer=2,MaxResponseDrainSize=0,
-        PooledConnectionIdleTimeout=TimeSpan.FromSeconds(6),PooledConnectionLifetime=TimeSpan.FromMinutes(2)
+        ConnectTimeout=TimeSpan.FromSeconds(login ? 6 : 13),MaxConnectionsPerServer=login ? 4 : 2,MaxResponseDrainSize=0,
+        PooledConnectionIdleTimeout=TimeSpan.FromSeconds(login ? 60 : 6),PooledConnectionLifetime=TimeSpan.FromMinutes(2)
     };
-    public static FileLane SubscriptionNode(string label,string file,string hash,string body,int id)
+    public static FileLane SubscriptionNode(string label,string file,string hash,string body,int id,bool login=false)
     {
-        var h=Base();
-        var slots=new SemaphoreSlim(3,3);
+        var h=Base(login);
+        var slots=new SemaphoreSlim(login ? 6 : 3);
         h.ConnectCallback=(ctx,ct)=>FilePipe.Open(file,hash,body,id,slots,ctx,ct);
         return new FileLane(label,h);
     }
-    public static FileLane Manual(Route route,NetworkCredential? credentials=null)
+    public static FileLane Manual(Route route,NetworkCredential? credentials=null,bool login=false)
     {
-        var h=Base();
+        var h=Base(login);
         if(route.Address!=null){h.UseProxy=true;h.Proxy=new WebProxy(route.Address){Credentials=credentials};}
         return new FileLane(route.Label,h);
     }

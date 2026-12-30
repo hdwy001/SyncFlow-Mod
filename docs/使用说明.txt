@@ -1,4 +1,4 @@
-SyncFlow-Mod 0.5.0 实验版  /  多节点并行下载
+SyncFlow-Mod 0.6.0 实验版  /  主站登录优选与多节点下载
 Windows x64  ·  卫月 API 15  ·  Lightless Sync 3.x 下载逻辑自动检查
 
 先看这里
@@ -8,6 +8,12 @@ Windows x64  ·  卫月 API 15  ·  Lightless Sync 3.x 下载逻辑自动检查
 开启时通过非公开的 .NET 对象字段，临时替换 Lightless 文件服务的客户端引用。关闭或卸载后恢复。
 不改动磁盘上的 Lightless DLL，不改系统代理，不读取游戏角色数据。
 已做本地双线路传输测试，尚未在真实游戏和运营服务器上测试。建议先和少数好友试用。
+
+登录加速（单独开启）
+月海线路选择 Automatic。游戏里 /syncflow 勾选 1～5 个可信节点，展开「登录加速」，点击「检测并启用登录加速」。无需开启下载分流。
+三次检查都通过且优势明显才采用节点。显示等待时，下一次月海主站自动选路才会生效。现有连接不会主动断开。
+支持已核对的 3.3.3.0 和 3.3.3.7 构建。仅主站就绪、认证和 WebSocket 握手使用所选节点。协商、其他网关及浏览器授权走原线路。
+详细步骤、限制与恢复方式见 登录加速.md。测试分支源码见 https://github.com/hdwy001/SyncFlow-Mod/tree/feature/stable-login
 
 一  安装或替换
 1. 升级前先在游戏内停用旧 SyncFlow。解压到 Windows 本地固定目录，国服使用 CN，国际服使用 Global。只装对应的一份。
@@ -42,7 +48,7 @@ Windows x64  ·  卫月 API 15  ·  Lightless Sync 3.x 下载逻辑自动检查
 支持常见 HTTP(S)、SOCKS5、SS、SSR、VMess、VLESS、Trojan、Hysteria、Hysteria2、TUIC、AnyTLS 配置。特殊插件、客户端证书、链式代理、跳端口等可能不兼容。不要分享含订阅密钥或账户信息的截图。
 随包组件通过匿名管道工作。启用后按已选订阅节点建立出站连接，连接存在时可能有多个 SyncFlow.Check.exe 进程。停止后等待在途传输结束。不会常驻为系统服务。中转节点可观察连接目的地和流量大小。TLS 在插件中进行，证书校验保持开启。
 节点诊断是可选操作，默认独立测试 Cloudflare 的 1 MiB 文件，对照直连并按勾选节点计费。该限制只用于诊断，模组传输没有 1 MiB 截断。
-随包组件基于 Mihomo v1.19.36，采用 GPL-3.0。对应源码和许可见同一发布处的 SyncFlow-Mod-0.5.0-Source.zip。
+随包组件基于 Mihomo v1.19.36，采用 GPL-3.0。对应源码和许可见同一发布处的 SyncFlow-Mod-0.6.0-Source.zip。
 
 五  IPv6 怎么用
 支持双栈。手填时写成 socks5://[2001:db8::10]:1080 或 http://[2001:db8::20]:8080，示例是文档地址，请换成自己的节点。订阅的 server 可用域名、带或不带方括号的 IPv6 地址，无需另开设置。

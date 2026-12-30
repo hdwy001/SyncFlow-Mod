@@ -2,9 +2,9 @@
   "Author": "SyncFlow (Mod by hdwy001)",
   "Name": "SyncFlow · 模组分流",
   "InternalName": "SyncFlow",
-  "AssemblyVersion": "0.5.0.0",
-  "Punchline": "按 Lightless 实际下载主机自动选择线路，支持 IPv4 / IPv6。",
-  "Description": "输入 /syncflow，勾选普通线路后手动开启。支持 Clash / Mihomo、粘贴导入、可选本机保存和本地 WebUI。",
+  "AssemblyVersion": "0.6.0.0",
+  "Punchline": "月海主站登录优选与独立模组分流（试用版）。",
+  "Description": "输入 /syncflow，勾选可信节点，展开登录加速并检测。登录与下载可单独开启。支持 Clash / Mihomo、粘贴导入、可选本机保存和本地 WebUI。",
   "ApplicableVersion": "any",
   "DalamudApiLevel": 15,
   "Tags": [

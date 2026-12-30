@@ -20,6 +20,7 @@ public sealed class Settings : IPluginConfiguration
     public bool AddDirect { get; set; }
     public bool Adaptive { get; set; } = true;
     public int RefreshSeconds { get; set; } = 180;
+    public bool LoginStartup { get; set; }
     public bool WebUiEnabled { get; set; }
     public int WebUiPort { get; set; } = 17890;
 }
@@ -71,6 +72,7 @@ public sealed partial class Plugin : IDalamudPlugin
             if (settings.WebUiPort is >= 1024 and <= 65535)
                 webUiPort = settings.WebUiPort;
             webUiAutoStart = settings.WebUiEnabled;
+            loginStartup = loginOnLoad = settings.LoginStartup;
         }
 
         // Enforce MaxSelectedProxies across loaded manual + saved subscription nodes
@@ -120,6 +122,7 @@ public sealed partial class Plugin : IDalamudPlugin
                 Adaptive = adaptive,
                 RefreshSeconds = refreshSeconds,
                 WebUiEnabled = webUiAutoStart,
+                LoginStartup = loginStartup,
                 WebUiPort = webUiPort,
             });
         }
@@ -172,6 +175,7 @@ public sealed partial class Plugin : IDalamudPlugin
     {
         DrainUiQueue();
         Guard();
+        LoginTick();
         FinishImport();
         if (pending is { IsCompleted: true } done)
         {
@@ -192,6 +196,8 @@ public sealed partial class Plugin : IDalamudPlugin
     {
         ImGui.TextUnformatted(ll);
         WebUiBar();
+        ImGui.Separator();
+        LoginPanel();
         ImGui.Separator();
         DownloadPanel();
         if (bridge != null) return;
@@ -370,6 +376,7 @@ public sealed partial class Plugin : IDalamudPlugin
     public void Dispose()
     {
         StopWebUi(persist: false);
+        StopLogin("已关闭");
         DisableDownloads("已关闭");
         Pi.UiBuilder.Draw -= Draw;
         Pi.UiBuilder.OpenMainUi -= Toggle;
