@@ -1,96 +1,21 @@
-SyncFlow-Mod 0.6.0 Windows x64 试用版  |  2026-12-30
-在 Linux 上构建，国服和国际服均使用 Dalamud 15.0.5.0，.NET SDK 10.0.405。
-登录组件检查使用月海 3.3.3.0 和 3.3.3.7 发布程序集及空对象。依次为国服正式、国服测试、国际服正式、国际服测试。
-下载回归测试采用国服搭配 3.3.3.0，国际服搭配 3.3.3.7，HTTP 和 SOCKS5 双路本地模拟。
-手填 HTTP 代理及订阅辅助程序各测试 100 次 WebSocket 回显，第 50 次后停止加速。
-这是本地兼容性与传输测试，不代表真实服务登录耗时或公网掉线率。没有登录账号，未启动游戏。
-随包的 Windows 出站程序沿用 0.5.0，已核对内置 SHA-256。订阅回环测试使用同源代码构建的 Linux 版本。
-下载兼容性文档所列历史测试属于 0.5.0。
+SyncFlow-Mod 0.7.0  |  2026-12-30
+Linux 构建，.NET 10.0.405，卫月 API 15.0.5.0。公开订阅包为 Windows x64 国服版。
+已补上月海 3.3.3.1 已知构建的登录识别，仍会检查实际网络组件。已用 3.3.3.0 和 3.3.3.7 发布程序集做本地测试，3.3.3.1 仅验证已知构建标识，未实机验证。
+使用模拟对象与本地回环代理。未启动游戏，未登录真实账号，未测试用户订阅或公网长期表现。
+Windows 组件沿用上一版，已检查内置哈希。未在此环境执行 Windows 辅助程序。
+CN latest.zip SHA-256 e663759465a5e27b2beaa6205e7c10b1b46a5462b576ecd29c3b6d5a8b2b733c
 
-
-编译、核心逻辑、手填节点、登录组件与 WebUI
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 Build succeeded.
     0 Warning(s)
     0 Error(s)
-ok 1  stable beats jitter
-ok 2  one timeout disqualifies candidate
-ok 3  anonymous three pass selection and cleanup
-ok 4  near tie keeps native
-ok 5  no redirect
-ok 6  cancel frees candidate only
-ok 7  no switch before native selection
-ok 8  non-main origins keep stock handler
-ok 9  no replay or switch on Unauthorized
-ok 10  no replay or switch on Forbidden
-ok 11  no replay or switch on TooManyRequests
-ok 12  transport fault stops without replay
-ok 13  next request returned to stock
-ok 14  readiness deadline restores native routing
-ok 15  stop lets existing request complete
-ok 16  released after drain
-ok 17  equal headers, independent throughput winner alpha.example
-ok 18  equal headers, independent throughput winner beta.example
-ok 19  uses best per host with no redundant downloads
-ok 20  no signed URL in host snapshots
-ok 21  unknown hosts / lanes rejected
-ok 22  per-host pin
-ok 23  per-host stock bypass
-ok 24  resume automatic choice
-ok 25  stale slower lane resampled on next real jobs
-ok 26  late reads cannot contaminate reset
-ok 27  cancelled reads and requests excluded
-ok 28  small files measure latency only, incomplete ranking withheld
-ok 29  bounded host table retains manual choices
-ok 30  SOCKS5 parse
-ok 31  port 80 retained
-ok 32  IPv6 endpoint
-ok 33  invalid node rejected
-ok 34  invalid node rejected
-ok 35  invalid node rejected
-ok 36  invalid node rejected
-ok 37  invalid node rejected
-ok 38  invalid node rejected
-ok 39  invalid node rejected
-ok 40  invalid node rejected
-ok 41  public HTTPS input
-ok 42  invalid target rejected
-ok 43  invalid target rejected
-ok 44  invalid target rejected
-ok 45  invalid target rejected
-ok 46  invalid target rejected
-ok 47  invalid target rejected
-ok 48  IPv6 literal target
-ok 49  excluded IPv6 ::1
-ok 50  excluded IPv6 ::
-ok 51  excluded IPv6 ff02::1
-ok 52  excluded IPv6 fe80::1
-ok 53  excluded IPv6 fc00::1
-ok 54  excluded IPv6 ::ffff:127.0.0.1
-ok 55  excluded IPv6 2001:db8::12%251
-ok 56  off by default
-ok 57  no verified adapter
-ok 58  rotate equal routes
-ok 59  reuse free route
-ok 60  next task goes back to host
-ok 61  no secondary route
-ok 62  cancellation is not a failure
-ok 63  subscription query
-ok 64  no credentials in authority
-ok 65  reject plain HTTP
-ok 66  preset accepted
-ok 67  same origin redirect
-ok 68  reject bad response without token
-ok 69  reject bad response without token
-ok 70  reject bad response without token
-ok 71  reject bad response without token
-PASS 71
-PASS proxy TLS readiness + POST + WSS 100 echoes, including 50 after stop
-Build succeeded.
-    0 Warning(s)
-    0 Error(s)
+CN / 3.3.3.0
+ok login logic profile recognized
+ok 3.3.3.1 known build accepted
+ok unreviewed identity cannot skip profile check
+ok startup delay is recoverable
 ok all three scoped adapters bound
 ok preserved client headers
 ok ready then single POST on same lane
@@ -99,22 +24,11 @@ ok reloaded Lightless instance invalidates bridge
 ok all native references restored
 ok partial install rolled back without overwriting new owner
 PASS 15.0.5.0 / 3.3.3.0
-ok all three scoped adapters bound
-ok preserved client headers
-ok ready then single POST on same lane
-ok real ClientWebSocket handshake request uses pinned lane
-ok reloaded Lightless instance invalidates bridge
-ok all native references restored
-ok partial install rolled back without overwriting new owner
-PASS 15.0.5.0 / 3.3.3.7
-ok all three scoped adapters bound
-ok preserved client headers
-ok ready then single POST on same lane
-ok real ClientWebSocket handshake request uses pinned lane
-ok reloaded Lightless instance invalidates bridge
-ok all native references restored
-ok partial install rolled back without overwriting new owner
-PASS 15.0.5.0 / 3.3.3.0
+CN / testing
+ok login logic profile recognized
+ok 3.3.3.1 known build accepted
+ok unreviewed identity cannot skip profile check
+ok startup delay is recoverable
 ok all three scoped adapters bound
 ok preserved client headers
 ok ready then single POST on same lane
@@ -124,173 +38,213 @@ ok all native references restored
 ok partial install rolled back without overwriting new owner
 PASS 15.0.5.0 / 3.3.3.7
 PASS host snapshots, pin, reset, stock and auto, routing settings, CN WebUI, embedded PNG, tab icon, legacy saved group, redacted state, local POST
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+Global / 3.3.3.0
+ok login logic profile recognized
+ok 3.3.3.1 known build accepted
+ok unreviewed identity cannot skip profile check
+ok startup delay is recoverable
+ok all three scoped adapters bound
+ok preserved client headers
+ok ready then single POST on same lane
+ok real ClientWebSocket handshake request uses pinned lane
+ok reloaded Lightless instance invalidates bridge
+ok all native references restored
+ok partial install rolled back without overwriting new owner
+PASS 15.0.5.0 / 3.3.3.0
+Global / testing
+ok login logic profile recognized
+ok 3.3.3.1 known build accepted
+ok unreviewed identity cannot skip profile check
+ok startup delay is recoverable
+ok all three scoped adapters bound
+ok preserved client headers
+ok ready then single POST on same lane
+ok real ClientWebSocket handshake request uses pinned lane
+ok reloaded Lightless instance invalidates bridge
+ok all native references restored
+ok partial install rolled back without overwriting new owner
+PASS 15.0.5.0 / 3.3.3.7
 PASS host snapshots, pin, reset, stock and auto, routing settings, Global WebUI, embedded PNG, tab icon, legacy saved group, redacted state, local POST
 
-订阅节点回环
-PASS proxy TLS readiness + POST + WSS 100 echoes, including 50 after stop
+PASS jsdom node trial defaults, scope, confirmation, cancel, progress, results, login toggle and escaped labels
+PASS jsdom WebUI synthetic state, settings, display, escaping, pin, stock, auto, reset
 
-代理和下载回归
-Build succeeded.
-    0 Warning(s)
-    0 Error(s)
-ok 1  stable beats jitter
-ok 2  one timeout disqualifies candidate
-ok 3  anonymous three pass selection and cleanup
-ok 4  near tie keeps native
-ok 5  no redirect
-ok 6  cancel frees candidate only
-ok 7  no switch before native selection
-ok 8  non-main origins keep stock handler
-ok 9  no replay or switch on Unauthorized
-ok 10  no replay or switch on Forbidden
-ok 11  no replay or switch on TooManyRequests
-ok 12  transport fault stops without replay
-ok 13  next request returned to stock
-ok 14  readiness deadline restores native routing
-ok 15  stop lets existing request complete
-ok 16  released after drain
-ok 17  equal headers, independent throughput winner alpha.example
-ok 18  equal headers, independent throughput winner beta.example
-ok 19  uses best per host with no redundant downloads
-ok 20  no signed URL in host snapshots
-ok 21  unknown hosts / lanes rejected
-ok 22  per-host pin
-ok 23  per-host stock bypass
-ok 24  resume automatic choice
-ok 25  stale slower lane resampled on next real jobs
-ok 26  late reads cannot contaminate reset
-ok 27  cancelled reads and requests excluded
-ok 28  small files measure latency only, incomplete ranking withheld
-ok 29  bounded host table retains manual choices
-ok 30  SOCKS5 parse
-ok 31  port 80 retained
-ok 32  IPv6 endpoint
-ok 33  invalid node rejected
-ok 34  invalid node rejected
-ok 35  invalid node rejected
-ok 36  invalid node rejected
-ok 37  invalid node rejected
-ok 38  invalid node rejected
-ok 39  invalid node rejected
-ok 40  invalid node rejected
-ok 41  public HTTPS input
-ok 42  invalid target rejected
-ok 43  invalid target rejected
-ok 44  invalid target rejected
-ok 45  invalid target rejected
-ok 46  invalid target rejected
-ok 47  invalid target rejected
-ok 48  IPv6 literal target
-ok 49  excluded IPv6 ::1
-ok 50  excluded IPv6 ::
-ok 51  excluded IPv6 ff02::1
-ok 52  excluded IPv6 fe80::1
-ok 53  excluded IPv6 fc00::1
-ok 54  excluded IPv6 ::ffff:127.0.0.1
-ok 55  excluded IPv6 2001:db8::12%251
-ok 56  off by default
-ok 57  no verified adapter
-ok 58  rotate equal routes
-ok 59  reuse free route
-ok 60  next task goes back to host
-ok 61  no secondary route
-ok 62  cancellation is not a failure
-ok 63  subscription query
-ok 64  no credentials in authority
-ok 65  reject plain HTTP
-ok 66  preset accepted
-ok 67  same origin redirect
-ok 68  reject bad response without token
-ok 69  reject bad response without token
-ok 70  reject bad response without token
-ok 71  reject bad response without token
-ok 72  直连 TLS sample cap 1048576 (成功)
-ok 73  http TLS sample cap 1048576 (成功)
-ok 74  socks5 TLS sample cap 1048576 (成功)
-ok 75  engine YAML over stdin
-ok 76  imported 0 download 1048576 成功
-ok 77  imported 1 download 1048576 成功
-ok 78  helper integrity check
-ok 79  SOCKS authentication failure
-ok 80  no redirection
-ok 81  empty body rejected
+ok 1  identity preserved with duplicate labels; two full samples
+ok 2  403, redirect and short payload excluded
+ok 3  all transports released
+ok 4  skip high multipliers only
+ok 5  steady beats a burst at equal average
+ok 6  relative cutoff and user limit
+ok 7  all failed gives no replacement
+ok 8  cancel releases active trial without a result
+ok 9  single selected download node works without forcing direct
+ok 10  stable beats jitter
+ok 11  one timeout disqualifies candidate
+ok 12  anonymous three pass selection and cleanup
+ok 13  login metrics follow chosen node and rejected node
+ok 14  near tie keeps native
+ok 15  no redirect
+ok 16  cancel frees candidate only
+ok 17  no switch before native selection
+ok 18  non-main origins keep stock handler
+ok 19  no replay or switch on Unauthorized
+ok 20  no replay or switch on Forbidden
+ok 21  no replay or switch on TooManyRequests
+ok 22  transport fault stops without replay
+ok 23  next request returned to stock
+ok 24  readiness deadline restores native routing
+ok 25  stop lets existing request complete
+ok 26  released after drain
+ok 27  equal headers, independent throughput winner alpha.example
+ok 28  equal headers, independent throughput winner beta.example
+ok 29  uses best per host with no redundant downloads
+ok 30  no signed URL in host snapshots
+ok 31  unknown hosts / lanes rejected
+ok 32  per-host pin
+ok 33  per-host stock bypass
+ok 34  resume automatic choice
+ok 35  stale slower lane resampled on next real jobs
+ok 36  late reads cannot contaminate reset
+ok 37  cancelled reads and requests excluded
+ok 38  small files measure latency only, incomplete ranking withheld
+ok 39  bounded host table retains manual choices
+ok 40  SOCKS5 parse
+ok 41  port 80 retained
+ok 42  IPv6 endpoint
+ok 43  invalid node rejected
+ok 44  invalid node rejected
+ok 45  invalid node rejected
+ok 46  invalid node rejected
+ok 47  invalid node rejected
+ok 48  invalid node rejected
+ok 49  invalid node rejected
+ok 50  invalid node rejected
+ok 51  public HTTPS input
+ok 52  invalid target rejected
+ok 53  invalid target rejected
+ok 54  invalid target rejected
+ok 55  invalid target rejected
+ok 56  invalid target rejected
+ok 57  invalid target rejected
+ok 58  IPv6 literal target
+ok 59  excluded IPv6 ::1
+ok 60  excluded IPv6 ::
+ok 61  excluded IPv6 ff02::1
+ok 62  excluded IPv6 fe80::1
+ok 63  excluded IPv6 fc00::1
+ok 64  excluded IPv6 ::ffff:127.0.0.1
+ok 65  excluded IPv6 2001:db8::12%251
+ok 66  off by default
+ok 67  no verified adapter
+ok 68  rotate equal routes
+ok 69  reuse free route
+ok 70  next task goes back to host
+ok 71  no secondary route
+ok 72  cancellation is not a failure
+ok 73  subscription query
+ok 74  no credentials in authority
+ok 75  reject plain HTTP
+ok 76  preset accepted
+ok 77  same origin redirect
+ok 78  reject bad response without token
+ok 79  reject bad response without token
+ok 80  reject bad response without token
+ok 81  reject bad response without token
 PASS 81
-
-月海下载组件回归
+ok 1  loopback trial 通过
+PASS loopback TLS proxy, fixed-length and chunked 512 KiB, anonymous samples
+PASS proxy TLS readiness + POST + WSS 100 echoes, including 50 after stop
 Build succeeded.
     0 Warning(s)
     0 Error(s)
-DALAMUD_CN ipv4 False
-ok 1 recognized file profile, changed fingerprint rejected
-ok 2 unreviewed handler stays untouched
-ok 3 original managed container and API 15 layout matched
-ok 4 both selected nodes active during payloads
-ok 5 headers and ETag retained
-ok 6 distinct file >1 MiB, SHA256 matches
-ok 7 distinct file >1 MiB, SHA256 matches
-ok 8 per-route byte counters and complete reads
-ok 9 next payload keeps integrity
-ok 10 next payload keeps integrity
-ok 11 same-load rotation continues
-ok 12 untouched original handler: auth
-ok 13 untouched original handler: cookie
-ok 14 untouched original handler: range
-ok 15 untouched original handler: ordinary
-ok 16 untouched original handler: upload
-ok 17 untouched original handler: post
-ok 18 untouched original handler: unknown-header
-ok 19 untouched original handler: head
-ok 20 original reference restored before last body finishes
-ok 21 in-flight read finishes after stop
-ok 22 original still usable
-ok 23 failed request preserved, no silent replay
-ok 24 next download goes to stock handler
-ok 25 restore after error
-ok 26 adaptive payload integrity
-ok 27 adaptive payload integrity
-ok 28 adaptive payload integrity
-ok 29 adaptive cdn.syncflow.test picked lane 1 under asymmetric delay
-ok 30 adaptive payload integrity
-ok 31 adaptive payload integrity
-ok 32 adaptive payload integrity
-ok 33 adaptive other.syncflow.test picked lane 2 under asymmetric delay
-ok 34 two isolated hosts, six downloads
-PASS 34
-DALAMUD_CN ['HTTP', 'SOCKS5'] 22 origin requests 7 connections []
-DALAMUD_GLOBAL ipv4 False
-ok 1 recognized file profile, changed fingerprint rejected
-ok 2 unreviewed handler stays untouched
-ok 3 original managed container and API 15 layout matched
-ok 4 both selected nodes active during payloads
-ok 5 headers and ETag retained
-ok 6 distinct file >1 MiB, SHA256 matches
-ok 7 distinct file >1 MiB, SHA256 matches
-ok 8 per-route byte counters and complete reads
-ok 9 next payload keeps integrity
-ok 10 next payload keeps integrity
-ok 11 same-load rotation continues
-ok 12 untouched original handler: auth
-ok 13 untouched original handler: cookie
-ok 14 untouched original handler: range
-ok 15 untouched original handler: ordinary
-ok 16 untouched original handler: upload
-ok 17 untouched original handler: post
-ok 18 untouched original handler: unknown-header
-ok 19 untouched original handler: head
-ok 20 original reference restored before last body finishes
-ok 21 in-flight read finishes after stop
-ok 22 original still usable
-ok 23 failed request preserved, no silent replay
-ok 24 next download goes to stock handler
-ok 25 restore after error
-ok 26 adaptive payload integrity
-ok 27 adaptive payload integrity
-ok 28 adaptive payload integrity
-ok 29 adaptive cdn.syncflow.test picked lane 1 under asymmetric delay
-ok 30 adaptive payload integrity
-ok 31 adaptive payload integrity
-ok 32 adaptive payload integrity
-ok 33 adaptive other.syncflow.test picked lane 2 under asymmetric delay
-ok 34 two isolated hosts, six downloads
-PASS 34
-DALAMUD_GLOBAL ['HTTP', 'SOCKS5'] 22 origin requests 7 connections []
+ok 1  identity preserved with duplicate labels; two full samples
+ok 2  403, redirect and short payload excluded
+ok 3  all transports released
+ok 4  skip high multipliers only
+ok 5  steady beats a burst at equal average
+ok 6  relative cutoff and user limit
+ok 7  all failed gives no replacement
+ok 8  cancel releases active trial without a result
+ok 9  single selected download node works without forcing direct
+ok 10  stable beats jitter
+ok 11  one timeout disqualifies candidate
+ok 12  anonymous three pass selection and cleanup
+ok 13  login metrics follow chosen node and rejected node
+ok 14  near tie keeps native
+ok 15  no redirect
+ok 16  cancel frees candidate only
+ok 17  no switch before native selection
+ok 18  non-main origins keep stock handler
+ok 19  no replay or switch on Unauthorized
+ok 20  no replay or switch on Forbidden
+ok 21  no replay or switch on TooManyRequests
+ok 22  transport fault stops without replay
+ok 23  next request returned to stock
+ok 24  readiness deadline restores native routing
+ok 25  stop lets existing request complete
+ok 26  released after drain
+ok 27  equal headers, independent throughput winner alpha.example
+ok 28  equal headers, independent throughput winner beta.example
+ok 29  uses best per host with no redundant downloads
+ok 30  no signed URL in host snapshots
+ok 31  unknown hosts / lanes rejected
+ok 32  per-host pin
+ok 33  per-host stock bypass
+ok 34  resume automatic choice
+ok 35  stale slower lane resampled on next real jobs
+ok 36  late reads cannot contaminate reset
+ok 37  cancelled reads and requests excluded
+ok 38  small files measure latency only, incomplete ranking withheld
+ok 39  bounded host table retains manual choices
+ok 40  SOCKS5 parse
+ok 41  port 80 retained
+ok 42  IPv6 endpoint
+ok 43  invalid node rejected
+ok 44  invalid node rejected
+ok 45  invalid node rejected
+ok 46  invalid node rejected
+ok 47  invalid node rejected
+ok 48  invalid node rejected
+ok 49  invalid node rejected
+ok 50  invalid node rejected
+ok 51  public HTTPS input
+ok 52  invalid target rejected
+ok 53  invalid target rejected
+ok 54  invalid target rejected
+ok 55  invalid target rejected
+ok 56  invalid target rejected
+ok 57  invalid target rejected
+ok 58  IPv6 literal target
+ok 59  excluded IPv6 ::1
+ok 60  excluded IPv6 ::
+ok 61  excluded IPv6 ff02::1
+ok 62  excluded IPv6 fe80::1
+ok 63  excluded IPv6 fc00::1
+ok 64  excluded IPv6 ::ffff:127.0.0.1
+ok 65  excluded IPv6 2001:db8::12%251
+ok 66  off by default
+ok 67  no verified adapter
+ok 68  rotate equal routes
+ok 69  reuse free route
+ok 70  next task goes back to host
+ok 71  no secondary route
+ok 72  cancellation is not a failure
+ok 73  subscription query
+ok 74  no credentials in authority
+ok 75  reject plain HTTP
+ok 76  preset accepted
+ok 77  same origin redirect
+ok 78  reject bad response without token
+ok 79  reject bad response without token
+ok 80  reject bad response without token
+ok 81  reject bad response without token
+ok 82  直连 TLS sample cap 1048576 (成功)
+ok 83  http TLS sample cap 1048576 (成功)
+ok 84  socks5 TLS sample cap 1048576 (成功)
+ok 85  SOCKS authentication failure
+ok 86  no redirection
+ok 87  empty body rejected
+PASS 87

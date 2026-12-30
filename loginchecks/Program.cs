@@ -18,6 +18,7 @@ AssemblyLoadContext.Default.Resolving += (context, name) => {
 Assembly Load(string dir, string name) => AssemblyLoadContext.Default.LoadFromAssemblyPath(Path.Combine(dir, name + ".dll"));
 var api = Load(dal, "Dalamud");
 var client = Load(ll, "LightlessSync");
+Check(LoginBridge.CompatibleProfile(Compatibility.LoginProfile(client)), "login logic profile recognized");
 var hosting = Load(ll, "Microsoft.Extensions.Hosting");
 static object Empty(Assembly asm, string name)
 {
@@ -53,6 +54,11 @@ HttpClient Token() => (HttpClient)LightlessBridge.Get(token, "_httpClient");
 HttpClient Socket() => (HttpClient)LightlessBridge.Get(hub, "<serviceHttpClient>P");
 HttpClient Health() => (HttpClient)LightlessBridge.Get(routes, "_http");
 void Check(bool b, string msg) { if (!b) throw new Exception(msg); Console.WriteLine("ok " + msg); }
+Check(LoginBridge.Recognized(new Version(3,3,3,1),new Guid("8992dc8b-852e-4a6d-be74-5160de996d0d")), "3.3.3.1 known build accepted");
+Check(!LoginBridge.Recognized(new Version(3,3,3,1),Guid.Empty) && !LoginBridge.CompatibleProfile("changed"), "unreviewed identity cannot skip profile check");
+Set(lifecycle,"_hostStarted",false);
+try { using var early = new LoginBridge(exposed); throw new Exception("early start"); } catch(LoginIssue e) { Check(e.Retry,"startup delay is recoverable"); }
+Set(lifecycle,"_hostStarted",true);
 using var bridge = new LoginBridge(exposed);
 var fake = new Fake();
 bridge.Bind(new FileLane("test", fake));

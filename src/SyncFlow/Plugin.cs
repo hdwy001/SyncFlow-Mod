@@ -175,6 +175,7 @@ public sealed partial class Plugin : IDalamudPlugin
     {
         DrainUiQueue();
         Guard();
+        FinishTrial();
         LoginTick();
         FinishImport();
         if (pending is { IsCompleted: true } done)
@@ -196,6 +197,9 @@ public sealed partial class Plugin : IDalamudPlugin
     {
         ImGui.TextUnformatted(ll);
         WebUiBar();
+        ImGui.Separator();
+        TrialPanel();
+        if (TestingNodes) return;
         ImGui.Separator();
         LoginPanel();
         ImGui.Separator();
@@ -376,6 +380,7 @@ public sealed partial class Plugin : IDalamudPlugin
     public void Dispose()
     {
         StopWebUi(persist: false);
+        UnloadTrial();
         StopLogin("已关闭");
         DisableDownloads("已关闭");
         Pi.UiBuilder.Draw -= Draw;

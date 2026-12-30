@@ -9,7 +9,9 @@ internal sealed class LoginRoute : IDisposable
     internal const string MainHost = "sync.lightless-sync.org";
     internal const string Ready = "https://" + MainHost + "/health/ready";
     internal enum Role { Health, Token, Socket }
-    internal sealed record Result(FileLane? Winner, string Message);
+    internal sealed record Latency(string Name, int Success, int MedianMs, int SpreadMs, bool Chosen);
+    internal sealed record Result(FileLane? Winner, string Message, Latency[] Results);
+    private sealed record Observation(double Score, int Success, int MedianMs, int SpreadMs);
     internal static bool Matches(HttpRequestMessage request, Role role)
     {
         if (request.RequestUri is not { Port: 443, UserInfo: "", Fragment: "" } u ||
@@ -36,11 +38,12 @@ internal sealed class LoginRoute : IDisposable
         return samples.Order().ElementAt(1) + .4 * spread;
     }
 
-    private static async Task<double> Probe(HttpMessageInvoker transport, CancellationToken stop)
+    private static async Task<Observation> Probe(HttpMessageInvoker transport, CancellationToken stop)
     {
-        double[] samples = new double[3];
-        for (int i = 0; i < samples.Length; i++)
+        var samples = new List<double>(3);
+        for (int i = 0; i < 3; i++)
         {
+            stop.ThrowIfCancellationRequested();
             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(stop);
             deadline.CancelAfter(1800);
             using var request = new HttpRequestMessage(HttpMethod.Get, Ready);
@@ -49,14 +52,16 @@ internal sealed class LoginRoute : IDisposable
             {
                 long start = Stopwatch.GetTimestamp();
                 using var response = await transport.SendAsync(request, deadline.Token).ConfigureAwait(false);
-                if (response.StatusCode != HttpStatusCode.OK) return double.PositiveInfinity;
+                if (response.StatusCode != HttpStatusCode.OK) break;
                 await response.Content.LoadIntoBufferAsync(4096, deadline.Token).ConfigureAwait(false);
-                samples[i] = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+                samples.Add(Stopwatch.GetElapsedTime(start).TotalMilliseconds);
             }
-            catch (Exception) when (!stop.IsCancellationRequested) { return double.PositiveInfinity; }
+            catch (Exception) when (!stop.IsCancellationRequested) { break; }
             if (i < 2) await Task.Delay(140, stop).ConfigureAwait(false);
         }
-        return Score(samples);
+        return samples.Count < 3 ? new(double.PositiveInfinity, samples.Count, 0, 0)
+            : new(Score(samples.ToArray()), 3, (int)Math.Round(samples.Order().ElementAt(1)),
+                  (int)Math.Round(samples.Max() - samples.Min()));
     }
 
     // Takes ownership of candidates including on cancellation. Stock is borrowed.
@@ -66,15 +71,23 @@ internal sealed class LoginRoute : IDisposable
         try
         {
             using var original = new HttpMessageInvoker(stock, false);
-            var scores = await Task.WhenAll(candidates.Select(c => Probe(c.Transport, stop))
+            var observed = await Task.WhenAll(candidates.Select(c => Probe(c.Transport, stop))
                 .Prepend(Probe(original, stop))).ConfigureAwait(false);
             stop.ThrowIfCancellationRequested();
+            var scores = observed.Select(o => o.Score).ToArray();
             double best = scores.Skip(1).DefaultIfEmpty(double.PositiveInfinity).Min();
-            if (!double.IsFinite(best)) return new(null, "没有节点连续通过三轮检查，沿用月海原线路。");
-            if (double.IsFinite(scores[0]) && best + Math.Max(30, scores[0] * .15) >= scores[0])
-                return new(null, "节点优势不足，保留月海原线路。");
-            winner = candidates[Array.IndexOf(scores, best, 1) - 1];
-            return new(winner, $"已固定 {winner.Name} · 三轮检查通过");
+            string message;
+            if (!double.IsFinite(best)) message = "没有节点连续通过三轮检查，沿用月海原线路。";
+            else if (double.IsFinite(scores[0]) && best + Math.Max(30, scores[0] * .15) >= scores[0])
+                message = "节点优势不足，保留月海原线路。";
+            else
+            {
+                winner = candidates[Array.IndexOf(scores, best, 1) - 1];
+                message = $"已固定 {winner.Name} · 三轮检查通过";
+            }
+            return new(winner, message, observed.Select((o,i) => new Latency(
+                i == 0 ? "月海原线路" : candidates[i-1].Name, o.Success, o.MedianMs, o.SpreadMs,
+                i == 0 ? winner == null : candidates[i-1] == winner)).ToArray());
         }
         finally { foreach (var lane in candidates) if (lane != winner) lane.Release(); }
     }

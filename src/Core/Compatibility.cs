@@ -127,12 +127,52 @@ internal sealed class Compatibility(MetadataReader md) : ISignatureTypeProvider<
     }
     internal static bool Known(string profile)=>profile is "2D924347CF2E8103BD2834A359C3269F24B2967BF7F8AEA57510AD0EF7FE7849" // 3.3.3.0
         or "E2659419CDFA268C46C3058169E599D599EEE2D8E35730883411ADB7D40D22D0"; // 3.3.3.7
+    // Keep login compatibility independent from the download method profile.
+    // Include nested state machines, delegates and compiler-generated closures.
+    internal static string LoginProfile(Assembly assembly, string? path = null)
+    {
+        using var input = File.OpenRead(string.IsNullOrEmpty(assembly.Location) ? path! : assembly.Location);
+        using var pe = new PEReader(input);
+        var reader = pe.GetMetadataReader();
+        if (reader.GetGuid(reader.GetModuleDefinition().Mvid) != assembly.ManifestModule.ModuleVersionId)
+            throw new NotSupportedException();
+        var parser = new Compatibility(reader);
+        var methods = new List<string>();
+        void Append(TypeDefinitionHandle handle)
+        {
+            var type = reader.GetTypeDefinition(handle);
+            foreach (var method in type.GetMethods())
+                if (reader.GetMethodDefinition(method).RelativeVirtualAddress != 0)
+                    methods.Add(parser.Digest(pe, method));
+            foreach (var nested in type.GetNestedTypes()) Append(nested);
+        }
+        int found = 0;
+        foreach (var handle in reader.TypeDefinitions)
+        {
+            var def = reader.GetTypeDefinition(handle);
+            if (def.IsNested) continue;
+            if (parser.TypeName(def) is "LightlessSync.WebAPI.SignalR.TokenProvider"
+                or "LightlessSync.WebAPI.SignalR.HubFactory"
+                or "LightlessSync.WebAPI.Routing.GatewayRouteService"
+                or "LightlessSync.WebAPI.Routing.ServiceOriginHandler")
+            {
+                Append(handle);
+                found++;
+            }
+        }
+        if (found != 4 || methods.Count == 0) throw new NotSupportedException();
+        return Convert.ToHexString(SHA256.HashData(Encoding.ASCII.GetBytes(
+            string.Concat(methods.Order(StringComparer.Ordinal)))));
+    }
+
+    internal static bool Legacy331(Version? version, Guid mvid)
+        => version == new Version(3,3,3,1) && mvid == new Guid("8992dc8b-852e-4a6d-be74-5160de996d0d");
+
     internal static bool Accept(Type plugin,object local)
     {
         if(plugin.FullName!="LightlessSync.Plugin"||plugin.Assembly.GetName() is not {Name:"LightlessSync",Version.Major:3})return false;
         // Retain the exact legacy build previously supported by SyncFlow-Mod.
-        if(plugin.Assembly.GetName().Version==new Version(3,3,3,1) &&
-           plugin.Module.ModuleVersionId==new Guid("8992dc8b-852e-4a6d-be74-5160de996d0d"))return true;
+        if(Legacy331(plugin.Assembly.GetName().Version,plugin.Module.ModuleVersionId))return true;
         try{
             var path=local.GetType().GetProperty("DllFile",BindingFlags.Instance|BindingFlags.NonPublic|BindingFlags.Public)?.GetValue(local) as FileInfo;
             return Known(Profile(plugin.Assembly,path?.FullName));

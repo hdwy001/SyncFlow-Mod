@@ -93,6 +93,26 @@ tr.disabled td{opacity:.5}
   </header>
 
   <div id="toast" class="toast"></div>
+  <div class="card">
+    <h2>节点测速与自动择优 <span class="badge" id="trialProgress"></span></h2>
+    <div class="actions">
+      <select id="trialScope" aria-label="测速范围"><option value="chosen">已勾选节点</option><option value="all">全部可用节点</option></select>
+      <label>最多选用 <select id="trialLimit"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+      <button id="trialOnly">测速并自动勾选</button>
+      <button id="trialStart" class="primary">测速择优并开启下载</button>
+      <button id="trialCancel" class="danger" hidden>取消测速</button>
+    </div>
+    <p class="muted" id="trialHint"></p>
+    <div id="trialInfo"></div>
+    <div style="max-height:280px;overflow:auto" id="trialReport"></div>
+  </div>
+  <div class="card">
+    <h2>月海登录加速 <span class="badge" id="loginBadge"></span></h2>
+    <div class="actions"><button id="loginStart">测试主站并自动择优登录</button>
+      <span id="loginInfo"></span></div>
+    <p class="muted">仅使用当前勾选的可信节点。月海设为 Automatic。比较三轮主站延迟，保持已有连接。</p>
+    <div style="overflow:auto" id="loginReport"></div>
+  </div>
 
   <div class="card">
     <h2>下载选路 <span class="muted" id="hostCount"></span></h2>
@@ -228,9 +248,42 @@ function renderRouting() {
   if ($('hosts').innerHTML !== html) $('hosts').innerHTML = html;
 }
 
+function showTrials() {
+  const test = state.trial || {}, login = state.loginState || {};
+  const total = (state.sources || []).reduce((n,g)=> n+g.nodes.filter(x=>!x.reason).length,0) + (state.manualNodes || []).length;
+  const all = $('trialScope').value === 'all';
+  const n = all ? total : state.totalSelected;
+  $('trialProgress').textContent = test.running ? test.done+' / '+test.count : '两轮测速';
+  $('trialHint').textContent = 'Cloudflare 测速，最多 '+n+' MiB 响应体。跳过标明 5 倍及以上的节点。成功后替换勾选，并开启按主机选路。';
+  $('trialCancel').hidden = !test.running;
+  for (const key of ['trialOnly','trialStart','trialScope','trialLimit'])
+      $(key).disabled = !!(state.testing || state.running || state.importing || login.pending);
+  $('trialInfo').textContent = test.info || '';
+  $('trialReport').innerHTML = !test.rows?.length ? '' :
+    '<table><thead><tr><th>节点</th><th>成功</th><th>首包</th><th>含握手速度</th><th>结果</th></tr></thead><tbody>'+
+    test.rows.map(r=>`<tr class="${r.Picked?'selected':''}"><td>${esc(r.Name)}</td><td>${r.Passed}/2</td><td>${r.Passed===2?r.HeaderMs+' ms':'—'}</td><td>${r.Passed===2?r.Speed.toFixed(2)+' MiB/s':'—'}</td><td>${r.Picked?'优选':esc(r.Status)}</td></tr>`).join('')+'</tbody></table>';
+  $('loginBadge').textContent = login.pending ? '检测中' : login.inUse ? '主站加速中' : login.active ? '等待月海选路' : '原线路';
+  $('loginInfo').textContent = login.info || '';
+  $('loginStart').textContent = login.active ? '停止登录加速' : '测试主站并自动择优登录';
+  $('loginStart').disabled = !login.active && !!(state.testing || state.importing);
+  $('loginReport').innerHTML = !login.rows?.length ? '' :
+    '<table><thead><tr><th>主站线路</th><th>成功</th><th>中位延迟</th><th>波动</th></tr></thead><tbody>'+
+    login.rows.map(r=>`<tr class="${r.Chosen?'selected':''}"><td>${r.Chosen?'选用 · ':''}${esc(r.Name)}</td><td>${r.Success}/3</td><td>${r.Success===3?r.MedianMs+' ms':'—'}</td><td>${r.Success===3?r.SpreadMs+' ms':'—'}</td></tr>`).join('')+'</tbody></table>';
+}
+function trialRun(start) {
+  const all = $('trialScope').value === 'all';
+  if (all && !confirm('将测速所有可用节点（含未勾选），并按结果替换勾选。请确认节点可信且可消耗流量。')) return;
+  api('/api/trial/start',{all,limit:Number($('trialLimit').value),start});
+}
+$('trialScope').onchange = showTrials;
+$('trialOnly').onclick = ()=>trialRun(false);
+$('trialStart').onclick = ()=>trialRun(true);
+$('trialCancel').onclick = ()=>api('/api/trial/cancel',{});
+$('loginStart').onclick = ()=>api(state.loginState?.active?'/api/login/stop':'/api/login/start',{});
 function render() {
   if (!state) return;
   renderRouting();
+  showTrials();
   $('llStatus').textContent = state.lightless + (state.importing ? '  ·  正在解析导入…' : '');
   const rb = $('runBadge');
   rb.textContent = state.running ? '分流运行中' : (state.importing ? '导入中…' : '已关闭');
@@ -368,7 +421,7 @@ $('onlySelChk').onchange = render;
 
 api('/api/state');
 setInterval(() => {
-  if (!document.hidden && state && (state.running || state.importing || state.testing)) api('/api/state');
+  if (!document.hidden && state && (state.running || state.importing || state.testing || state.loginState?.active)) api('/api/state');
 }, 1500);
 </script>
 </body>

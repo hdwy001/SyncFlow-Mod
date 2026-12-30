@@ -315,8 +315,14 @@ public sealed partial class Plugin
     {
         return await RunOnUiAsync<(int, object)>(() =>
         {
+            if (TestingNodes && path != "/api/trial/cancel" && path != "/api/login/stop")
+                return (400, new {ok = false, error = "测速中，请先取消或等待结果。", state = BuildStateSnapshot()});
             string? err = path switch
             {
+                "/api/trial/start" => BeginTrial(Bool(body,"all"), Int(body,"limit"), Bool(body,"start")),
+                "/api/trial/cancel" => CancelTrial(),
+                "/api/login/start" => LoginAction(true),
+                "/api/login/stop" => LoginAction(false),
                 "/api/routing" => ChangeRouting(Bool(body,"adaptive"), Int(body,"seconds")),
                 "/api/host" => ChangeHost(Str(body,"session"), Str(body,"host"), Str(body,"action"), Int(body,"index")),
                 "/api/direct" => SetAddDirect(Bool(body, "enabled")),
@@ -358,7 +364,11 @@ public sealed partial class Plugin
             lightless = ll,
             running = bridge != null,
             importing = importing != null,
-            testing = pending != null,
+            testing = pending != null || TestingNodes || measuring != null,
+            trial = new { running = TestingNodes, done = TrialDone, count = trialTargets?.Length ?? 0,
+                info = trialMessage, rows = trialRows ?? [] },
+            loginState = new { active = login != null || loginOnLoad, pending = measuring != null || loginOnLoad,
+                inUse = login?.Session?.InUse == true, info = loginText, rows = loginReport ?? [] },
             addDirect,
             adaptive,
             refreshSeconds,

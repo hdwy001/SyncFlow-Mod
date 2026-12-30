@@ -32,6 +32,7 @@ internal static class LoginTests
         var best = await LoginRoute.Choose(new Stub { Fail = true },
             [new("failed", failed), new("best", fastest)], default);
         check(best.Winner?.Name == "best" && fastest.Count == 3 && !fastest.Private && failed.Closed, "anonymous three pass selection and cleanup");
+        check(best.Results.Length==3 && best.Results[2].Chosen && best.Results[2].Success==3 && best.Results[1].Success==0,"login metrics follow chosen node and rejected node");
         best.Winner!.Release();
         var close = new Stub();
         var same = await LoginRoute.Choose(stock, [new("near", close)], default);

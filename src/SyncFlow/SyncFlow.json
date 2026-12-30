@@ -2,9 +2,9 @@
   "Author": "SyncFlow (Mod by hdwy001)",
   "Name": "SyncFlow · 模组分流",
   "InternalName": "SyncFlow",
-  "AssemblyVersion": "0.6.0.0",
-  "Punchline": "月海主站登录优选与独立模组分流（试用版）。",
-  "Description": "输入 /syncflow，勾选可信节点，展开登录加速并检测。登录与下载可单独开启。支持 Clash / Mihomo、粘贴导入、可选本机保存和本地 WebUI。",
+  "AssemblyVersion": "0.7.0.0",
+  "Punchline": "支持月海 3.3.3.1，新增节点测速、自动择优与主站延迟对比。",
+  "Description": "输入 /syncflow，测试可信节点，自动勾选优质线路。展开登录加速可比较月海主站延迟。登录与下载可单独开启。支持 Clash / Mihomo、粘贴导入、可选本机保存和本地 WebUI。",
   "ApplicableVersion": "any",
   "DalamudApiLevel": 15,
   "Tags": [

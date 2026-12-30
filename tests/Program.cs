@@ -8,6 +8,14 @@ void Check(bool ok, string title)
     Console.WriteLine($"ok {++count}  {title}");
 }
 if (args.Length == 2 && args[0]=="login-loop") { await LoginTests.Loop(args[1]); return; }
+if (args.Length == 2 && args[0]=="trial-loop")
+{
+    var proxy = Route.Parse(args[1])!;
+    var result = await new NodeTrial().Run([new("loop", () => FileLane.Manual(proxy))], 1, default);
+    Check(result.Single().Picked && result.Single().Passed == 2, "loopback trial " + result.Single().Status);
+    return;
+}
+await NodeTrialTests.Run(Check);
 await LoginTests.Run(Check);
 await AdaptiveChecks.Run(Check);
 Check(Route.Parse("socks5://127.0.0.1:1080")?.Persisted=="socks5://127.0.0.1:1080","SOCKS5 parse");

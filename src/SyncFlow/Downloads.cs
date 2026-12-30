@@ -21,22 +21,30 @@ public sealed partial class Plugin
             var p = Pi.InstalledPlugins.FirstOrDefault(x => x.InternalName == "LightlessSync" && x.IsLoaded);
             if (p == null)
             { message = "请先加载 Lightless。"; return message; }
-            if (Total + (addDirect ? 1 : 0) < 2)
-            { message = "请至少勾选两个节点，或一个节点和直连。"; return message; }
-            if (importing != null || pending != null || stats?.Lanes.Any(l => l.Active > 0) == true)
+            if (Total < 1)
+            { message = "请选择至少一个节点或使用测速择优。"; return message; }
+            if (TestingNodes || importing != null || pending != null || stats?.Lanes.Any(l => l.Active > 0) == true)
             { message = "等待上次传输完成后再开启。"; return message; }
             if (SavedSelectedCount > 0 && !File.Exists(engine))
             { message = "缺少随包组件 SyncFlow.Check.exe，请完整解压。"; return message; }
             if (nodes.Any(n => n.Selected && n.Password.Length != 0 && n.User.Length == 0))
             { message = "请补全手填代理的用户名。"; return message; }
 
+            var ranks = new Dictionary<FileLane, int>();
             foreach (var src in savedSources)
             {
                 foreach (var node in src.Nodes.Where(n => !n.Deleted && n.Selected && n.Reason.Length == 0))
+                {
                     lanes.Add(FileLane.SubscriptionNode($"{node.Id + 1} · {node.Name}", engine, EngineHash.Value, src.Content, node.Id));
+                    ranks[lanes[^1]] = TrialRank(node);
+                }
             }
             foreach (var node in nodes.Where(n => n.Selected))
+            {
                 lanes.Add(FileLane.Manual(node.Route, node.User.Length == 0 ? null : new NetworkCredential(node.User, node.Password)));
+                ranks[lanes[^1]] = TrialRank(node);
+            }
+            lanes = lanes.OrderBy(l => ranks[l]).ToList();
             if (addDirect) lanes.Add(FileLane.Manual(Route.Direct));
 
             bridge = new LightlessBridge(p, lanes.ToArray(), new RoutingOptions(adaptive, refreshSeconds));

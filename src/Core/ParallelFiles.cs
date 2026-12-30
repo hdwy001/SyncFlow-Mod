@@ -43,7 +43,7 @@ public sealed partial class ParallelFiles : HttpMessageHandler
     public bool Active {get {lock(gate)return !ended;}}
     public ParallelFiles(HttpMessageHandler original,FileLane[] lanes,RoutingOptions? options=null,TimeProvider? time=null)
     {
-        if(lanes.Length<2 || lanes.Length>6)throw new ArgumentOutOfRangeException(nameof(lanes));
+        if(lanes.Length<1 || lanes.Length>6)throw new ArgumentOutOfRangeException(nameof(lanes));
         origin=new HttpMessageInvoker(original,disposeHandler:false);
         Lanes=lanes;
         routing=options??new RoutingOptions(false);
