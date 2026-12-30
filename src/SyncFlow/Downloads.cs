@@ -47,7 +47,7 @@ public sealed partial class Plugin
             lanes = lanes.OrderBy(l => ranks[l]).ToList();
             if (addDirect) lanes.Add(FileLane.Manual(Route.Direct));
 
-            bridge = new LightlessBridge(p, lanes.ToArray(), new RoutingOptions(adaptive, refreshSeconds));
+            bridge = new LightlessBridge(p, lanes.ToArray(), new RoutingOptions());
             routingSession = Guid.NewGuid().ToString("N");
             nextView = 0;
             stats = bridge.Router;
@@ -59,6 +59,33 @@ public sealed partial class Plugin
             foreach (var l in lanes) l.Release();
             message = e is NotSupportedException ? "下载逻辑或网络组件未通过兼容检查，继续使用原版。" : "未连接到 Lightless 文件服务，请等它加载完成后重试。";
             return message;
+        }
+    }
+
+    private void ApplyMoon(object plugin,NodeTrial.Row[] winners,int serverCount)
+    {
+        var lanes=new List<FileLane>();
+        try
+        {
+            var ids=new Dictionary<int,int>();
+            var routes=new Dictionary<string,HostRoute>(StringComparer.OrdinalIgnoreCase);
+            foreach(var row in winners){
+                if(!ids.TryGetValue(row.Index,out int index)){
+                    ids.Add(row.Index,index=lanes.Count);
+                    lanes.Add(trialTargets[row.Index].Probe.Open());
+                }
+                routes.Add(row.Host,new HostRoute(index,row.HeaderMs,row.Speed));
+            }
+            bridge=new LightlessBridge(plugin,lanes.ToArray(),new RoutingOptions(routes));
+            routingSession=Guid.NewGuid().ToString("N");
+            nextView=0;
+            stats=bridge.Router;
+            trialMessage=$"已开启月海分流，{routes.Count} / {serverCount} 个下载主机已固定首选节点，未测通的主机走原版。";
+        }
+        catch
+        {
+            foreach(var l in lanes)l.Release();
+            trialMessage="测速结束，但月海下载组件已变化。请重新连接后再测。";
         }
     }
 
@@ -96,7 +123,7 @@ public sealed partial class Plugin
         {
             ImGui.TextUnformatted("模组分流   /   已关闭");
             ImGui.TextWrapped("开启时自动检查 Lightless 3.x 下载逻辑。请开启 Lightspeed downloads，并行数至少 2。勾选节点后手动开启。");
-            RoutingSettings();
+            ImGui.TextWrapped("手动开启分流按忙闲分配。需要按服务器择优时，请使用上方的月海专属测速。");
             bool direct = addDirect;
             if (ImGui.Checkbox("加入直连", ref direct)) SetAddDirect(direct);
             ImGui.SameLine(); ImGui.TextUnformatted($"共 {Total + (addDirect ? 1 : 0)} 条线路");

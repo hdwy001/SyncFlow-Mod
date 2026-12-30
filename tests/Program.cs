@@ -7,6 +7,7 @@ void Check(bool ok, string title)
     if (!ok) throw new Exception(title);
     Console.WriteLine($"ok {++count}  {title}");
 }
+if (args.Length==3 && args[0]=="moon-loop") { await MoonChecks.Loop(args[1],args[2],Check);return; }
 if (args.Length == 2 && args[0]=="login-loop") { await LoginTests.Loop(args[1]); return; }
 if (args.Length == 2 && args[0]=="trial-loop")
 {
@@ -15,6 +16,7 @@ if (args.Length == 2 && args[0]=="trial-loop")
     Check(result.Single().Picked && result.Single().Passed == 2, "loopback trial " + result.Single().Status);
     return;
 }
+await MoonChecks.Run(Check);
 await NodeTrialTests.Run(Check);
 await LoginTests.Run(Check);
 await AdaptiveChecks.Run(Check);
@@ -68,7 +70,7 @@ foreach(var response in new[]{new HttpResponseMessage(HttpStatusCode.Found){Head
     try {await Subscription.FetchFrom(mock,link,default);throw new Exception("unexpected success");}
     catch(ImportError e){Check(mock.Calls==1 && !e.Message.Contains("FAKE"),"reject bad response without token");}
 }
-if(args.Length==3)
+if(args.Length==4)
 {
     var target = new Uri($"https://localhost:{args[0]}/sample");
     var http=Route.Parse($"http://[::1]:{args[1]}")!;
@@ -79,6 +81,7 @@ if(args.Length==3)
         Check(!r.Failed && r.Bytes==Probe.Limit,$"{r.Label.Split(':')[0]} TLS sample cap {r.Bytes} ({r.Status})");
     if(Environment.GetEnvironmentVariable("SYNCFLOW_ENGINE") is {} engine){
         var sha=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(engine)));
+        await IPv6Import.Run(engine,sha,int.Parse(args[3]),Check);
         var body=$"proxies:\n  - {{name: 香港, type: http, server: '::1', port: {args[1]}, username: local, password: test}}\n  - {{name: 日本, type: socks5, server: '::1', port: {args[2]}, username: local, password: test}}";
         var list=await Subscription.Run(engine,sha,body,"",[],default);
         Check(list.Entries?.Length==2 && list.Entries[0].Name=="香港","engine YAML over stdin");

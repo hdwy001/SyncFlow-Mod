@@ -18,8 +18,6 @@ public sealed class Settings : IPluginConfiguration
     public List<string> Addresses { get; set; } = [];
     public List<string> SelectedAddresses { get; set; } = [];
     public bool AddDirect { get; set; }
-    public bool Adaptive { get; set; } = true;
-    public int RefreshSeconds { get; set; } = 180;
     public bool LoginStartup { get; set; }
     public bool WebUiEnabled { get; set; }
     public int WebUiPort { get; set; } = 17890;
@@ -67,8 +65,6 @@ public sealed partial class Plugin : IDalamudPlugin
                     nodes.Add(new Node(route) { Selected = selSet.Contains(route.Persisted) });
             }
             addDirect = settings.AddDirect;
-            adaptive = settings.Adaptive;
-            refreshSeconds = settings.RefreshSeconds is 60 or 180 or 600 ? settings.RefreshSeconds : 180;
             if (settings.WebUiPort is >= 1024 and <= 65535)
                 webUiPort = settings.WebUiPort;
             webUiAutoStart = settings.WebUiEnabled;
@@ -119,8 +115,6 @@ public sealed partial class Plugin : IDalamudPlugin
                 Addresses = nodes.Select(n => n.Route.Persisted).ToList(),
                 SelectedAddresses = nodes.Where(n => n.Selected).Select(n => n.Route.Persisted).ToList(),
                 AddDirect = addDirect,
-                Adaptive = adaptive,
-                RefreshSeconds = refreshSeconds,
                 WebUiEnabled = webUiAutoStart,
                 LoginStartup = loginStartup,
                 WebUiPort = webUiPort,

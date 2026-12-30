@@ -12,7 +12,9 @@ public sealed class LightlessBridge : IDisposable
     private readonly object owner;
     private readonly FieldInfo clientField;
     private readonly HttpClient original, facade;
-    public ParallelFiles Router {get;}
+    private readonly ParallelFiles? router;
+    public ParallelFiles Router=>router??throw new InvalidOperationException();
+    internal MoonTrial? Trial {get;}
     public bool Bound=>ReferenceEquals(clientField.GetValue(owner),facade);
     internal static object Get(object o,string name)
     {
@@ -28,6 +30,9 @@ public sealed class LightlessBridge : IDisposable
     private readonly object plugin;
     public bool Matches(object exposed)=>ReferenceEquals(Instance(exposed),plugin) && Bound;
     public LightlessBridge(object exposed,FileLane[] lanes,RoutingOptions? options=null)
+        : this(exposed,lanes,options,false) { }
+    internal static LightlessBridge ForTrial(object exposed)=>new(exposed,[],null,true);
+    private LightlessBridge(object exposed,FileLane[] lanes,RoutingOptions? options,bool trial)
     {
         plugin=Instance(exposed);
         var type=plugin.GetType();
@@ -44,8 +49,10 @@ public sealed class LightlessBridge : IDisposable
         if(original.GetType()!=typeof(HttpClient) || Get(original,"_handler") is not SocketsHttpHandler h ||
            h.AllowAutoRedirect||h.UseCookies||original.DefaultRequestHeaders.NonValidated.Any(x=>!x.Key.Equals("User-Agent",StringComparison.OrdinalIgnoreCase)))
             throw new NotSupportedException();
-        Router=new ParallelFiles(h,lanes,options);
-        facade=new HttpClient(Router){Timeout=original.Timeout,DefaultRequestVersion=original.DefaultRequestVersion,
+        HttpMessageHandler handler;
+        if(trial)handler=Trial=new MoonTrial(owner,h);
+        else handler=router=new ParallelFiles(h,lanes,options);
+        facade=new HttpClient(handler){Timeout=original.Timeout,DefaultRequestVersion=original.DefaultRequestVersion,
           DefaultVersionPolicy=original.DefaultVersionPolicy,MaxResponseContentBufferSize=original.MaxResponseContentBufferSize};
         foreach(var header in original.DefaultRequestHeaders.NonValidated)
             facade.DefaultRequestHeaders.TryAddWithoutValidation(header.Key,header.Value);
@@ -56,7 +63,8 @@ public sealed class LightlessBridge : IDisposable
     {
         // Calls that already read the facade remain valid and use the stock handler.
         // Only our own lane handlers are drained. Never dispose the borrowed client.
-        Router.Stop();
+        router?.Stop();
+        Trial?.Stop();
         if(Bound)clientField.SetValue(owner,original);
     }
 }

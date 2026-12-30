@@ -32,6 +32,15 @@ static object Empty(Assembly a,string type){
 const BindingFlags flags=BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic;
 static void Set(object obj,string field,object value)=>obj.GetType().GetField(field,flags)!.SetValue(obj,value);
 object service=Empty(client,"LightlessSync.WebAPI.Files.FileTransferOrchestrator");
+var catalogType=service.GetType().GetProperty("DownloadCatalog",flags)!.PropertyType.GetProperty("Servers",flags)!.PropertyType;
+var connectionType=catalogType.GetProperty("Connection",flags)!.PropertyType;
+var nativeMethod=MoonTrial.Sender(service.GetType(),connectionType);
+var testConnection=Empty(client,connectionType.FullName!);
+var testCatalog=catalogType.GetMethod("FromLegacy",BindingFlags.Static|BindingFlags.NonPublic|BindingFlags.Public)!.Invoke(null,
+    [testConnection,new[]{"https://cdn.syncflow.test/","https://other.syncflow.test/"}])!;
+var serverList=(IEnumerable<string>)catalogType.GetProperty("Servers",flags)!.GetValue(testCatalog)!;
+Check(MoonTrial.Targets(serverList).Length==2 && nativeMethod.GetParameters().Length is 5 or 7,
+    "published Lightless server list and native speed-test method match");
 var host=Empty(hostlib,"Microsoft.Extensions.Hosting.Internal.Host");
 var lifecycle=Empty(client,"LightlessSync.PluginLifecycle");
 var plugin=Empty(client,"LightlessSync.Plugin");
@@ -132,18 +141,18 @@ using(var link2=new LightlessBridge(exposed,Lanes())){
 }
 Check(ReferenceEquals(Current(),stock),"restore after error");
 if(family=="ipv4" && args[8]=="basic"){
-    using var adaptive=new LightlessBridge(exposed,Lanes(),new RoutingOptions(true,60));
+    using var fixedPlan=new LightlessBridge(exposed,Lanes(),new RoutingOptions(new Dictionary<string,HostRoute>{{"cdn.syncflow.test",new(0,32,3)},{"other.syncflow.test",new(1,35,4)}}));
     foreach(var (address,winner) in new[]{("cdn.syncflow.test",0),("other.syncflow.test",1)}){
         target=address;
         for(int turn=0;turn<3;turn++){
             using var response=await Headers("a.tex?sig=fixture");
-            Check(Convert.ToHexString(SHA256.HashData(await Read(response)))==args[6],"adaptive payload integrity");
+            Check(Convert.ToHexString(SHA256.HashData(await Read(response)))==args[6],"fixedPlan payload integrity");
         }
-        var result=adaptive.Router.Snapshot().Single(x=>x.Host==address);
+        var result=fixedPlan.Router.Snapshot().Single(x=>x.Host==address);
         Check(result.Best==winner&&result.Last==winner&&result.Lanes[winner].Samples==2,
-            $"adaptive {address} picked lane {winner+1} under asymmetric delay");
+            $"fixedPlan {address} picked lane {winner+1} under asymmetric delay");
     }
-    Check(adaptive.Router.Eligible==6&&adaptive.Router.Snapshot().Length==2,"two isolated hosts, six downloads");
+    Check(fixedPlan.Router.Eligible==6&&fixedPlan.Router.Snapshot().Length==2,"two isolated hosts, six downloads");
 }
 Console.WriteLine("PASS "+count);
 sealed class OneService(object service):IServiceProvider{public object? GetService(Type t)=>service.GetType()==t?service:null;}

@@ -43,10 +43,17 @@ public sealed partial class ParallelFiles : HttpMessageHandler
     public bool Active {get {lock(gate)return !ended;}}
     public ParallelFiles(HttpMessageHandler original,FileLane[] lanes,RoutingOptions? options=null,TimeProvider? time=null)
     {
-        if(lanes.Length<1 || lanes.Length>6)throw new ArgumentOutOfRangeException(nameof(lanes));
+        if(lanes.Length<1 || lanes.Length>(options?.Routes==null?6:Capacity))throw new ArgumentOutOfRangeException(nameof(lanes));
         origin=new HttpMessageInvoker(original,disposeHandler:false);
         Lanes=lanes;
-        routing=options??new RoutingOptions(false);
+        if(options?.Routes is {} routes){
+            if(routes.Count is <1 or >Capacity)throw new ArgumentOutOfRangeException(nameof(options));
+            tested=true;
+            foreach(var (host,route) in routes){
+                if(route.Index<0||route.Index>=lanes.Length)throw new ArgumentOutOfRangeException(nameof(options));
+                hosts.Add(host,new Group(lanes.Length,route));
+            }
+        }
         clock=time??TimeProvider.System;
     }
     public static bool IsFile(HttpRequestMessage req)
@@ -82,7 +89,7 @@ public sealed partial class ParallelFiles : HttpMessageHandler
     {
         var lane=Lanes[pick.Index];
         long start=clock.GetTimestamp();
-        double headerMs=0;
+
         int released=0;
         void Finish(bool ok,bool cancelled,string why,long bytes=0)
         {
@@ -92,9 +99,7 @@ public sealed partial class ParallelFiles : HttpMessageHandler
                 long now=clock.GetTimestamp();
                 double elapsed=clock.GetElapsedTime(start,now).TotalMilliseconds;
                 lane.LastMilliseconds=(long)elapsed;
-                var sample=pick.Group.Data[pick.Index];
-                sample.Active--;
-                if(ok&&bytes>0&&!ended)sample.Observe(now,headerMs,elapsed,bytes);
+                pick.Group.Busy[pick.Index]--;
                 if(ok)lane.Completed++;
                 else if(cancelled)lane.Cancelled++;
                 else {lane.Failures++; if(!ended){ended=true;Reason=why;}}
@@ -109,7 +114,7 @@ public sealed partial class ParallelFiles : HttpMessageHandler
             };
             foreach(var h in req.Headers.NonValidated)copy.Headers.TryAddWithoutValidation(h.Key,h.Value);
             response=await lane.Transport.SendAsync(copy,ct).ConfigureAwait(false);
-            headerMs=clock.GetElapsedTime(start).TotalMilliseconds;
+
             response.RequestMessage=req;
             if(!response.IsSuccessStatusCode){
                 var code=(int)response.StatusCode;

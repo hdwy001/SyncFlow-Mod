@@ -97,9 +97,13 @@ tr.disabled td{opacity:.5}
     <h2>节点测速与自动择优 <span class="badge" id="trialProgress"></span></h2>
     <div class="actions">
       <select id="trialScope" aria-label="测速范围"><option value="chosen">已勾选节点</option><option value="all">全部可用节点</option></select>
-      <label>最多选用 <select id="trialLimit"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
-      <button id="trialOnly">测速并自动勾选</button>
-      <button id="trialStart" class="primary">测速择优并开启下载</button>
+      <button id="trialMoon" class="primary">月海专属测速并开启分流</button>
+    </div>
+    <p class="muted">登录月海后自动识别下载主机。每个主机和每条候选线路组合读取两轮共 1 MiB 样本，另有连接开销。按主机分别固定首选，不改登录勾选。未测通的主机走原版。</p>
+    <div class="actions">
+      <label>通用测速最多选用 <select id="trialLimit"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+      <button id="trialOnly">通用测速并自动勾选</button>
+      <button id="trialStart">通用测速并开启分流</button>
       <button id="trialCancel" class="danger" hidden>取消测速</button>
     </div>
     <p class="muted" id="trialHint"></p>
@@ -116,12 +120,6 @@ tr.disabled td{opacity:.5}
 
   <div class="card">
     <h2>下载选路 <span class="muted" id="hostCount"></span></h2>
-    <div class="actions">
-      <label class="toggle"><input type="checkbox" id="adaptive" /> 按下载主机自动选路</label>
-      <label>重新采样间隔 <select id="refreshSeconds">
-        <option value="60">1 分钟</option><option value="180">3 分钟</option><option value="600">10 分钟</option>
-      </select></label>
-    </div>
     <p class="muted" id="routeHint"></p>
     <div id="hosts"></div>
   </div>
@@ -214,10 +212,6 @@ function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
-function updateRouting() {
-  api('/api/routing', {adaptive:$('adaptive').checked,seconds:Number($('refreshSeconds').value)});
-}
-$('adaptive').onchange = $('refreshSeconds').onchange = updateRouting;
 $('hosts').onclick = event => {
   const button = event.target.closest('button[data-action]');
   if (!button) return;
@@ -225,21 +219,16 @@ $('hosts').onclick = event => {
   api('/api/host', {session:state.routingSession,host,action,index:Number(index ?? -1)});
 };
 function renderRouting() {
-  $('adaptive').checked = state.adaptive;
-  $('adaptive').disabled = state.running;
-  $('refreshSeconds').value = String(state.refreshSeconds);
-  $('refreshSeconds').disabled = state.running || !state.adaptive;
   const hosts = state.hosts || [];
   $('hostCount').textContent = state.running ? ('本轮已记录 ' + hosts.length + ' 个主机') : '';
-  $('routeHint').textContent = (state.adaptive ? '只用正常下载采样。到期后等新文件，不额外发请求。' : '均衡模式优先分给空闲线路。') +
-    (state.running ? ' 仅影响后续文件。固定线路只在本轮生效，重新学习保留固定设置。' : ' 选好线路后手动开启分流。');
+  $('routeHint').textContent = '月海专属测速按主机固定，手动分流按忙闲分配。停止分流后可重新测速。';
   const html = hosts.map(h => {
-    const label = id => id >= 0 ? (id+1)+' · '+esc(h.Lanes[id].Name) : id === -2 ? '原版' : '等待采样';
+    const label = id => id >= 0 ? (id+1)+' · '+esc(h.Lanes[id].Name) : id === -2 ? '原版' : '暂无';
     const btn = (action,text,idx,active) => `<button data-host="${esc(h.Host)}" data-action="${action}" data-index="${idx}" ${active?'disabled':''}>${text}</button>`;
     return `<h3>${esc(h.Host)}</h3>
-      <p>最近 ${label(h.Last)}（${esc(h.Reason)}） · 预计最快 ${label(h.Best)}</p>
-      <div class="actions">${btn('auto',h.Policy===-1?'已跟随全局':'跟随全局',-1,h.Policy===-1)}
-      ${btn('stock',h.Policy===-2?'已用原版':'走原版',-2,h.Policy===-2)} ${btn('reset','重新学习',-1,false)}</div>
+      <p>最近 ${label(h.Last)}（${esc(h.Reason)}） · 测速首选 ${label(h.Best)}</p>
+      <div class="actions">${btn('auto',h.Policy===-1?'已用默认':'恢复默认',-1,h.Policy===-1)}
+      ${btn('stock',h.Policy===-2?'已用原版':'走原版',-2,h.Policy===-2)}</div>
       <table><thead><tr><th>线路</th><th>进行中</th><th>样本</th><th>响应 ms</th><th>MiB/s</th><th>操作</th></tr></thead>
       <tbody>${h.Lanes.map(l=>`<tr><td>${label(l.Index)}</td><td>${l.Active}</td><td>${l.Samples}</td>
         <td>${l.Samples?l.HeaderMs:'—'}</td><td>${l.MiBps||'—'}</td>
@@ -254,14 +243,14 @@ function showTrials() {
   const all = $('trialScope').value === 'all';
   const n = all ? total : state.totalSelected;
   $('trialProgress').textContent = test.running ? test.done+' / '+test.count : '两轮测速';
-  $('trialHint').textContent = 'Cloudflare 测速，最多 '+n+' MiB 响应体。跳过标明 5 倍及以上的节点。成功后替换勾选，并开启按主机选路。';
+  $('trialHint').textContent = 'Cloudflare 测速，最多 '+n+' MiB 响应体。跳过标明 5 倍及以上的节点。仅通用测速替换勾选。';
   $('trialCancel').hidden = !test.running;
-  for (const key of ['trialOnly','trialStart','trialScope','trialLimit'])
+  for (const key of ['trialMoon','trialOnly','trialStart','trialScope','trialLimit'])
       $(key).disabled = !!(state.testing || state.running || state.importing || login.pending);
   $('trialInfo').textContent = test.info || '';
   $('trialReport').innerHTML = !test.rows?.length ? '' :
-    '<table><thead><tr><th>节点</th><th>成功</th><th>首包</th><th>含握手速度</th><th>结果</th></tr></thead><tbody>'+
-    test.rows.map(r=>`<tr class="${r.Picked?'selected':''}"><td>${esc(r.Name)}</td><td>${r.Passed}/2</td><td>${r.Passed===2?r.HeaderMs+' ms':'—'}</td><td>${r.Passed===2?r.Speed.toFixed(2)+' MiB/s':'—'}</td><td>${r.Picked?'优选':esc(r.Status)}</td></tr>`).join('')+'</tbody></table>';
+    '<table><thead><tr><th>主机</th><th>节点</th><th>成功</th><th>首包</th><th>含握手速度</th><th>结果</th></tr></thead><tbody>'+
+    test.rows.map(r=>`<tr class="${r.Picked?'selected':''}"><td>${esc(r.Host||'通用')}</td><td>${esc(r.Name)}</td><td>${r.Passed}/2</td><td>${r.Passed===2?r.HeaderMs+' ms':'—'}</td><td>${r.Passed===2?r.Speed.toFixed(2)+' MiB/s':'—'}</td><td>${r.Picked?'优选':esc(r.Status)}</td></tr>`).join('')+'</tbody></table>';
   $('loginBadge').textContent = login.pending ? '检测中' : login.inUse ? '主站加速中' : login.active ? '等待月海选路' : '原线路';
   $('loginInfo').textContent = login.info || '';
   $('loginStart').textContent = login.active ? '停止登录加速' : '测试主站并自动择优登录';
@@ -276,6 +265,11 @@ function trialRun(start) {
   api('/api/trial/start',{all,limit:Number($('trialLimit').value),start});
 }
 $('trialScope').onchange = showTrials;
+$('trialMoon').onclick = ()=>{
+  const all=$('trialScope').value==='all';
+  if(all && !confirm('将通过全部可用候选节点访问月海测速服务。请确认节点可信并允许使用流量。'))return;
+  api('/api/trial/moon',{all});
+};
 $('trialOnly').onclick = ()=>trialRun(false);
 $('trialStart').onclick = ()=>trialRun(true);
 $('trialCancel').onclick = ()=>api('/api/trial/cancel',{});

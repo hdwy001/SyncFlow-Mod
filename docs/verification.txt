@@ -1,16 +1,16 @@
-SyncFlow-Mod 0.7.0  |  2026-12-30
-Linux 构建，.NET 10.0.405，卫月 API 15.0.5.0。公开订阅包为 Windows x64 国服版。
-已补上月海 3.3.3.1 已知构建的登录识别，仍会检查实际网络组件。已用 3.3.3.0 和 3.3.3.7 发布程序集做本地测试，3.3.3.1 仅验证已知构建标识，未实机验证。
-使用模拟对象与本地回环代理。未启动游戏，未登录真实账号，未测试用户订阅或公网长期表现。
-Windows 组件沿用上一版，已检查内置哈希。未在此环境执行 Windows 辅助程序。
-CN latest.zip SHA-256 e663759465a5e27b2beaa6205e7c10b1b46a5462b576ecd29c3b6d5a8b2b733c
+SyncFlow-Mod 0.8.0 国服订阅版验证记录
+Linux 构建，.NET 10.0.405，卫月 API 15.0.5.0，国服和国际服均已编译。
+安装包 SHA-256 e9195e50b00bc054cdea17a59e47f753d904ac6b8b63d612f872e680c3927604
+Windows 辅助程序沿用上版且已检查内置哈希，IPv6 回环测试使用同源 Linux 组件（Go 1.25.5）。
+月海 3.3.3.0 和 3.3.3.7 采用实际程序集检查目录、方法签名与桥接。以本地模拟会话和 TLS 服务器测试测速、分流与回退。3.3.3.1 仅检查已知构建标识。未启动游戏、使用真实账号或连接真实用户节点。
+IPv6 订阅采用文档地址映射至 ::1，保留 TLS 校验，无公网连通性结论。
 
 Build succeeded.
-    0 Warning(s)
-    0 Error(s)
+0 Warning(s)
+0 Error(s)
 Build succeeded.
-    0 Warning(s)
-    0 Error(s)
+0 Warning(s)
+0 Error(s)
 CN / 3.3.3.0
 ok login logic profile recognized
 ok 3.3.3.1 known build accepted
@@ -37,10 +37,10 @@ ok reloaded Lightless instance invalidates bridge
 ok all native references restored
 ok partial install rolled back without overwriting new owner
 PASS 15.0.5.0 / 3.3.3.7
-PASS host snapshots, pin, reset, stock and auto, routing settings, CN WebUI, embedded PNG, tab icon, legacy saved group, redacted state, local POST
+PASS host snapshots, pin, stock and auto, Moon UI, CN WebUI, embedded PNG, tab icon, legacy saved group, redacted state, local POST
 Build succeeded.
-    0 Warning(s)
-    0 Error(s)
+0 Warning(s)
+0 Error(s)
 Global / 3.3.3.0
 ok login logic profile recognized
 ok 3.3.3.1 known build accepted
@@ -67,184 +67,273 @@ ok reloaded Lightless instance invalidates bridge
 ok all native references restored
 ok partial install rolled back without overwriting new owner
 PASS 15.0.5.0 / 3.3.3.7
-PASS host snapshots, pin, reset, stock and auto, routing settings, Global WebUI, embedded PNG, tab icon, legacy saved group, redacted state, local POST
+PASS host snapshots, pin, stock and auto, Moon UI, Global WebUI, embedded PNG, tab icon, legacy saved group, redacted state, local POST
 
-PASS jsdom node trial defaults, scope, confirmation, cancel, progress, results, login toggle and escaped labels
-PASS jsdom WebUI synthetic state, settings, display, escaping, pin, stock, auto, reset
-
-ok 1  identity preserved with duplicate labels; two full samples
-ok 2  403, redirect and short payload excluded
-ok 3  all transports released
-ok 4  skip high multipliers only
-ok 5  steady beats a burst at equal average
-ok 6  relative cutoff and user limit
-ok 7  all failed gives no replacement
-ok 8  cancel releases active trial without a result
-ok 9  single selected download node works without forcing direct
-ok 10  stable beats jitter
-ok 11  one timeout disqualifies candidate
-ok 12  anonymous three pass selection and cleanup
-ok 13  login metrics follow chosen node and rejected node
-ok 14  near tie keeps native
-ok 15  no redirect
-ok 16  cancel frees candidate only
-ok 17  no switch before native selection
-ok 18  non-main origins keep stock handler
-ok 19  no replay or switch on Unauthorized
-ok 20  no replay or switch on Forbidden
-ok 21  no replay or switch on TooManyRequests
-ok 22  transport fault stops without replay
-ok 23  next request returned to stock
-ok 24  readiness deadline restores native routing
-ok 25  stop lets existing request complete
-ok 26  released after drain
-ok 27  equal headers, independent throughput winner alpha.example
-ok 28  equal headers, independent throughput winner beta.example
-ok 29  uses best per host with no redundant downloads
-ok 30  no signed URL in host snapshots
-ok 31  unknown hosts / lanes rejected
-ok 32  per-host pin
-ok 33  per-host stock bypass
-ok 34  resume automatic choice
-ok 35  stale slower lane resampled on next real jobs
-ok 36  late reads cannot contaminate reset
-ok 37  cancelled reads and requests excluded
-ok 38  small files measure latency only, incomplete ranking withheld
-ok 39  bounded host table retains manual choices
-ok 40  SOCKS5 parse
-ok 41  port 80 retained
-ok 42  IPv6 endpoint
-ok 43  invalid node rejected
-ok 44  invalid node rejected
-ok 45  invalid node rejected
+ok 1  deduplicate catalog, IPv6, reject local / signed / insecure bases
+ok 2  unrelated concurrent traffic remains on native transport
+ok 3  three servers x two nodes, distinct winners, gateway rewrite rejected
+ok 4  reject changed catalog
+ok 5  identity preserved with duplicate labels; two full samples
+ok 6  403, redirect and short payload excluded
+ok 7  all transports released
+ok 8  skip high multipliers only
+ok 9  steady beats a burst at equal average
+ok 10  relative cutoff and user limit
+ok 11  all failed gives no replacement
+ok 12  cancel releases active trial without a result
+ok 13  single selected download node works without forcing direct
+ok 14  stable beats jitter
+ok 15  one timeout disqualifies candidate
+ok 16  anonymous three pass selection and cleanup
+ok 17  login metrics follow chosen node and rejected node
+ok 18  near tie keeps native
+ok 19  no redirect
+ok 20  cancel frees candidate only
+ok 21  no switch before native selection
+ok 22  non-main origins keep stock handler
+ok 23  no replay or switch on Unauthorized
+ok 24  no replay or switch on Forbidden
+ok 25  no replay or switch on TooManyRequests
+ok 26  transport fault stops without replay
+ok 27  next request returned to stock
+ok 28  readiness deadline restores native routing
+ok 29  stop lets existing request complete
+ok 30  released after drain
+ok 31  fixed independent winner alpha.example
+ok 32  fixed independent winner beta.example
+ok 33  uses best per host with no redundant downloads
+ok 34  no signed URL in host snapshots
+ok 35  unknown hosts / lanes rejected
+ok 36  per-host pin
+ok 37  per-host stock bypass
+ok 38  resume automatic choice
+ok 39  no learning or expiration after simulated time
+ok 40  untested server goes to original
+ok 41  cancelled read releases lane
+ok 42  bounded host table retains tested choices
+ok 43  SOCKS5 parse
+ok 44  port 80 retained
+ok 45  IPv6 endpoint
 ok 46  invalid node rejected
 ok 47  invalid node rejected
 ok 48  invalid node rejected
 ok 49  invalid node rejected
 ok 50  invalid node rejected
-ok 51  public HTTPS input
-ok 52  invalid target rejected
-ok 53  invalid target rejected
-ok 54  invalid target rejected
+ok 51  invalid node rejected
+ok 52  invalid node rejected
+ok 53  invalid node rejected
+ok 54  public HTTPS input
 ok 55  invalid target rejected
 ok 56  invalid target rejected
 ok 57  invalid target rejected
-ok 58  IPv6 literal target
-ok 59  excluded IPv6 ::1
-ok 60  excluded IPv6 ::
-ok 61  excluded IPv6 ff02::1
-ok 62  excluded IPv6 fe80::1
-ok 63  excluded IPv6 fc00::1
-ok 64  excluded IPv6 ::ffff:127.0.0.1
-ok 65  excluded IPv6 2001:db8::12%251
-ok 66  off by default
-ok 67  no verified adapter
-ok 68  rotate equal routes
-ok 69  reuse free route
-ok 70  next task goes back to host
-ok 71  no secondary route
-ok 72  cancellation is not a failure
-ok 73  subscription query
-ok 74  no credentials in authority
-ok 75  reject plain HTTP
-ok 76  preset accepted
-ok 77  same origin redirect
-ok 78  reject bad response without token
-ok 79  reject bad response without token
-ok 80  reject bad response without token
+ok 58  invalid target rejected
+ok 59  invalid target rejected
+ok 60  invalid target rejected
+ok 61  IPv6 literal target
+ok 62  excluded IPv6 ::1
+ok 63  excluded IPv6 ::
+ok 64  excluded IPv6 ff02::1
+ok 65  excluded IPv6 fe80::1
+ok 66  excluded IPv6 fc00::1
+ok 67  excluded IPv6 ::ffff:127.0.0.1
+ok 68  excluded IPv6 2001:db8::12%251
+ok 69  off by default
+ok 70  no verified adapter
+ok 71  rotate equal routes
+ok 72  reuse free route
+ok 73  next task goes back to host
+ok 74  no secondary route
+ok 75  cancellation is not a failure
+ok 76  subscription query
+ok 77  no credentials in authority
+ok 78  reject plain HTTP
+ok 79  preset accepted
+ok 80  same origin redirect
 ok 81  reject bad response without token
-PASS 81
+ok 82  reject bad response without token
+ok 83  reject bad response without token
+ok 84  reject bad response without token
+PASS 84
 ok 1  loopback trial 通过
 PASS loopback TLS proxy, fixed-length and chunked 512 KiB, anonymous samples
 PASS proxy TLS readiness + POST + WSS 100 echoes, including 50 after stop
 Build succeeded.
-    0 Warning(s)
-    0 Error(s)
-ok 1  identity preserved with duplicate labels; two full samples
-ok 2  403, redirect and short payload excluded
-ok 3  all transports released
-ok 4  skip high multipliers only
-ok 5  steady beats a burst at equal average
-ok 6  relative cutoff and user limit
-ok 7  all failed gives no replacement
-ok 8  cancel releases active trial without a result
-ok 9  single selected download node works without forcing direct
-ok 10  stable beats jitter
-ok 11  one timeout disqualifies candidate
-ok 12  anonymous three pass selection and cleanup
-ok 13  login metrics follow chosen node and rejected node
-ok 14  near tie keeps native
-ok 15  no redirect
-ok 16  cancel frees candidate only
-ok 17  no switch before native selection
-ok 18  non-main origins keep stock handler
-ok 19  no replay or switch on Unauthorized
-ok 20  no replay or switch on Forbidden
-ok 21  no replay or switch on TooManyRequests
-ok 22  transport fault stops without replay
-ok 23  next request returned to stock
-ok 24  readiness deadline restores native routing
-ok 25  stop lets existing request complete
-ok 26  released after drain
-ok 27  equal headers, independent throughput winner alpha.example
-ok 28  equal headers, independent throughput winner beta.example
-ok 29  uses best per host with no redundant downloads
-ok 30  no signed URL in host snapshots
-ok 31  unknown hosts / lanes rejected
-ok 32  per-host pin
-ok 33  per-host stock bypass
-ok 34  resume automatic choice
-ok 35  stale slower lane resampled on next real jobs
-ok 36  late reads cannot contaminate reset
-ok 37  cancelled reads and requests excluded
-ok 38  small files measure latency only, incomplete ranking withheld
-ok 39  bounded host table retains manual choices
-ok 40  SOCKS5 parse
-ok 41  port 80 retained
-ok 42  IPv6 endpoint
-ok 43  invalid node rejected
-ok 44  invalid node rejected
-ok 45  invalid node rejected
-ok 46  invalid node rejected
-ok 47  invalid node rejected
-ok 48  invalid node rejected
-ok 49  invalid node rejected
-ok 50  invalid node rejected
-ok 51  public HTTPS input
-ok 52  invalid target rejected
-ok 53  invalid target rejected
-ok 54  invalid target rejected
-ok 55  invalid target rejected
-ok 56  invalid target rejected
-ok 57  invalid target rejected
-ok 58  IPv6 literal target
-ok 59  excluded IPv6 ::1
-ok 60  excluded IPv6 ::
-ok 61  excluded IPv6 ff02::1
-ok 62  excluded IPv6 fe80::1
-ok 63  excluded IPv6 fc00::1
-ok 64  excluded IPv6 ::ffff:127.0.0.1
-ok 65  excluded IPv6 2001:db8::12%251
-ok 66  off by default
-ok 67  no verified adapter
-ok 68  rotate equal routes
-ok 69  reuse free route
-ok 70  next task goes back to host
-ok 71  no secondary route
-ok 72  cancellation is not a failure
-ok 73  subscription query
-ok 74  no credentials in authority
-ok 75  reject plain HTTP
-ok 76  preset accepted
-ok 77  same origin redirect
-ok 78  reject bad response without token
-ok 79  reject bad response without token
-ok 80  reject bad response without token
-ok 81  reject bad response without token
-ok 82  直连 TLS sample cap 1048576 (成功)
-ok 83  http TLS sample cap 1048576 (成功)
-ok 84  socks5 TLS sample cap 1048576 (成功)
-ok 85  SOCKS authentication failure
-ok 86  no redirection
-ok 87  empty body rejected
-PASS 87
+0 Warning(s)
+0 Error(s)
+ok 85  直连 TLS sample cap 1048576 (成功)
+ok 86  http TLS sample cap 1048576 (成功)
+ok 87  socks5 TLS sample cap 1048576 (成功)
+ok 88  IPv6 HTTPS YAML base64=False HTTP SOCKS5 Trojan VLESS
+ok 89  IPv6 HTTPS YAML base64=True HTTP SOCKS5 Trojan VLESS
+ok 90  IPv6 URI list base64=False HTTP SOCKS5 Trojan VLESS
+ok 91  IPv6 URI list base64=True HTTP SOCKS5 Trojan VLESS
+ok 92  engine YAML over stdin
+ok 93  imported 0 download 1048576 成功
+ok 94  imported 1 download 1048576 成功
+ok 95  helper integrity check
+ok 96  SOCKS authentication failure
+ok 97  no redirection
+ok 98  empty body rejected
+PASS 98
+
+PASS jsdom node trial defaults, scope, confirmation, cancel, progress, results, login toggle and escaped labels
+PASS jsdom WebUI synthetic state, settings, display, escaping, pin, stock, auto, Moon server trial
+
+Build succeeded.
+0 Warning(s)
+0 Error(s)
+ok 1  two HTTPS origins, two IPv6 proxies, opposite winners
+ok 2  fixed actual file lane alpha.example
+ok 3  fixed actual file lane beta.example
+ok 4  fixed actual file lane alpha.example
+ok 5  fixed actual file lane beta.example
+ok 6  no unrequested direct connections
+PASS 8 native-style HTTPS samples and 4 fixed downloads through two IPv6 proxies
+
+--- PASS: TestIPv6 (0.01s)
+--- PASS: TestFileHosts (0.00s)
+--- PASS: TestFormats (0.09s)
+--- PASS: TestLines (0.00s)
+--- PASS: TestValidation (0.00s)
+PASS
+ok  	syncflow.local/check	0.167s
+
+3.3.3.0
+Build succeeded.
+0 Warning(s)
+0 Error(s)
+DALAMUD_CN ipv4 False
+3.3.3.0
+ok 1 published Lightless server list and native speed-test method match
+ok 2 recognized file profile, changed fingerprint rejected
+ok 3 unreviewed handler stays untouched
+ok 4 original managed container and API 15 layout matched
+ok 5 both selected nodes active during payloads
+ok 6 headers and ETag retained
+ok 7 distinct file >1 MiB, SHA256 matches
+ok 8 distinct file >1 MiB, SHA256 matches
+ok 9 per-route byte counters and complete reads
+ok 10 next payload keeps integrity
+ok 11 next payload keeps integrity
+ok 12 same-load rotation continues
+ok 13 untouched original handler: auth
+ok 14 untouched original handler: cookie
+ok 15 untouched original handler: range
+ok 16 untouched original handler: ordinary
+ok 17 untouched original handler: upload
+ok 18 untouched original handler: post
+ok 19 untouched original handler: unknown-header
+ok 20 untouched original handler: head
+ok 21 original reference restored before last body finishes
+ok 22 in-flight read finishes after stop
+ok 23 original still usable
+ok 24 failed request preserved, no silent replay
+ok 25 next download goes to stock handler
+ok 26 restore after error
+ok 27 fixedPlan payload integrity
+ok 28 fixedPlan payload integrity
+ok 29 fixedPlan payload integrity
+ok 30 fixedPlan cdn.syncflow.test picked lane 1 under asymmetric delay
+ok 31 fixedPlan payload integrity
+ok 32 fixedPlan payload integrity
+ok 33 fixedPlan payload integrity
+ok 34 fixedPlan other.syncflow.test picked lane 2 under asymmetric delay
+ok 35 two isolated hosts, six downloads
+PASS 35
+DALAMUD_CN ['HTTP', 'SOCKS5'] 22 origin requests 5 connections []
+DALAMUD_CN ipv6 False
+3.3.3.0
+PASS 26
+DALAMUD_CN ['HTTP', 'SOCKS5'] 16 origin requests 3 connections []
+DALAMUD_CN literal6 False
+3.3.3.0
+PASS 26
+DALAMUD_CN ['HTTP', 'SOCKS5'] 16 origin requests 3 connections []
+DALAMUD_CN dns6 False
+3.3.3.0
+PASS 26
+DALAMUD_CN ['HTTP', 'SOCKS5'] 16 origin requests 3 connections []
+DALAMUD_CN ipv4 True
+3.3.3.0
+PASS 26
+DALAMUD_CN ['Trojan', 'VLESS'] 16 origin requests 3 connections []
+DALAMUD_CN ipv6 True
+3.3.3.0
+PASS 26
+DALAMUD_CN ['Trojan', 'VLESS'] 16 origin requests 3 connections []
+DALAMUD_GLOBAL ipv4 False
+3.3.3.0
+PASS 35
+DALAMUD_GLOBAL ['HTTP', 'SOCKS5'] 22 origin requests 5 connections []
+DALAMUD_GLOBAL ipv6 False
+3.3.3.0
+PASS 26
+DALAMUD_GLOBAL ['HTTP', 'SOCKS5'] 16 origin requests 3 connections []
+DALAMUD_GLOBAL literal6 False
+3.3.3.0
+PASS 26
+DALAMUD_GLOBAL ['HTTP', 'SOCKS5'] 16 origin requests 3 connections []
+DALAMUD_GLOBAL dns6 False
+3.3.3.0
+PASS 26
+DALAMUD_GLOBAL ['HTTP', 'SOCKS5'] 16 origin requests 3 connections []
+DALAMUD_GLOBAL ipv4 True
+3.3.3.0
+PASS 26
+DALAMUD_GLOBAL ['Trojan', 'VLESS'] 16 origin requests 3 connections []
+DALAMUD_GLOBAL ipv6 True
+3.3.3.0
+PASS 26
+DALAMUD_GLOBAL ['Trojan', 'VLESS'] 16 origin requests 3 connections []
+testing
+Build succeeded.
+0 Warning(s)
+0 Error(s)
+DALAMUD_CN ipv4 False
+3.3.3.7
+PASS 35
+DALAMUD_CN ['HTTP', 'SOCKS5'] 22 origin requests 5 connections []
+DALAMUD_CN ipv6 False
+3.3.3.7
+PASS 26
+DALAMUD_CN ['HTTP', 'SOCKS5'] 16 origin requests 3 connections []
+DALAMUD_CN literal6 False
+3.3.3.7
+PASS 26
+DALAMUD_CN ['HTTP', 'SOCKS5'] 16 origin requests 3 connections []
+DALAMUD_CN dns6 False
+3.3.3.7
+PASS 26
+DALAMUD_CN ['HTTP', 'SOCKS5'] 16 origin requests 3 connections []
+DALAMUD_CN ipv4 True
+3.3.3.7
+PASS 26
+DALAMUD_CN ['Trojan', 'VLESS'] 16 origin requests 3 connections []
+DALAMUD_CN ipv6 True
+3.3.3.7
+PASS 26
+DALAMUD_CN ['Trojan', 'VLESS'] 16 origin requests 3 connections []
+DALAMUD_GLOBAL ipv4 False
+3.3.3.7
+PASS 35
+DALAMUD_GLOBAL ['HTTP', 'SOCKS5'] 22 origin requests 5 connections []
+DALAMUD_GLOBAL ipv6 False
+3.3.3.7
+PASS 26
+DALAMUD_GLOBAL ['HTTP', 'SOCKS5'] 16 origin requests 3 connections []
+DALAMUD_GLOBAL literal6 False
+3.3.3.7
+PASS 26
+DALAMUD_GLOBAL ['HTTP', 'SOCKS5'] 16 origin requests 3 connections []
+DALAMUD_GLOBAL dns6 False
+3.3.3.7
+PASS 26
+DALAMUD_GLOBAL ['HTTP', 'SOCKS5'] 16 origin requests 3 connections []
+DALAMUD_GLOBAL ipv4 True
+3.3.3.7
+PASS 26
+DALAMUD_GLOBAL ['Trojan', 'VLESS'] 16 origin requests 3 connections []
+DALAMUD_GLOBAL ipv6 True
+3.3.3.7
+PASS 26
+DALAMUD_GLOBAL ['Trojan', 'VLESS'] 16 origin requests 3 connections []

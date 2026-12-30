@@ -11,7 +11,7 @@ internal sealed class NodeTrial
     internal const string Endpoint = "https://speed.cloudflare.com/__down?bytes=524288";
     internal sealed record Candidate(string Name, Func<FileLane> Open);
     internal sealed record Row(int Index, string Name, int Passed, int HeaderMs, double Speed,
-        double Score, string Status, bool Picked = false);
+        double Score, string Status, bool Picked = false, string Host = "");
     internal static bool Expensive(string name) => Regex.IsMatch(name,
         @"(?i)(?<![\d.])(?:[5-9]|[1-9]\d+)(?:\.\d+)?\s*(?:[x×倍]|倍率)|(?:倍率\s*[:：]?|[×x])\s*(?:[5-9]|[1-9]\d+)(?:\.\d+)?(?!\d)",
         RegexOptions.CultureInvariant);
@@ -36,7 +36,7 @@ internal sealed class NodeTrial
             Picked = i < limit && row.Passed == 2 && row.Score > 0 && row.Score >= minimum
         }).ToArray();
     }
-    private static async Task<Row> Measure(int index, Candidate candidate, CancellationToken stop)
+    private static async Task<Row> Measure(int index, Candidate candidate, CancellationToken stop, MoonTrial? moon, Uri? server)
     {
         var times = new List<double>(2);
         var headers = new List<double>(2);
@@ -54,12 +54,28 @@ internal sealed class NodeTrial
                 request.Headers.AcceptEncoding.ParseAdd("identity");
                 request.Headers.CacheControl = new() { NoCache = true };
                 long t = Stopwatch.GetTimestamp();
-                using var r = await lane.Transport.SendAsync(request, timeout.Token).ConfigureAwait(false);
+                using var r = moon==null ? await lane.Transport.SendAsync(request, timeout.Token).ConfigureAwait(false)
+                    : await moon.Sample(lane,server!,timeout.Token).ConfigureAwait(false);
                 if (r.StatusCode != HttpStatusCode.OK) { reason = "HTTP " + (int)r.StatusCode; break; }
                 var latency = Stopwatch.GetElapsedTime(t).TotalMilliseconds;
-                if (r.Content.Headers.ContentLength is long n && n != Size) { reason = "样本大小错误"; break; }
-                await r.Content.LoadIntoBufferAsync(Size, timeout.Token).ConfigureAwait(false);
-                if ((await r.Content.ReadAsStreamAsync(timeout.Token).ConfigureAwait(false)).Length != Size) { reason = "样本不完整"; break; }
+                if (r.Content.Headers.ContentLength is long n && (n < Size || (moon==null && n!=Size)))
+                { reason = "样本大小错误"; break; }
+                if (moon==null)
+                {
+                    await r.Content.LoadIntoBufferAsync(Size, timeout.Token).ConfigureAwait(false);
+                    if ((await r.Content.ReadAsStreamAsync(timeout.Token).ConfigureAwait(false)).Length != Size)
+                    { reason = "样本不完整"; break; }
+                }
+                else
+                {
+                    if (r.Content.Headers.ContentType?.MediaType is string type &&
+                        (type.StartsWith("text/",StringComparison.OrdinalIgnoreCase) || type.Contains("json",StringComparison.OrdinalIgnoreCase)))
+                    { reason="非测速数据"; break; }
+                    await using var body=await r.Content.ReadAsStreamAsync(timeout.Token).ConfigureAwait(false);
+                    var buffer=new byte[32768];
+                    for(int left=Size;left>0;left-=buffer.Length)
+                        await body.ReadExactlyAsync(buffer,timeout.Token).ConfigureAwait(false);
+                }
                 times.Add(Math.Max(.001, Stopwatch.GetElapsedTime(t).TotalSeconds));
                 headers.Add(latency);
             }
@@ -70,13 +86,25 @@ internal sealed class NodeTrial
         stop.ThrowIfCancellationRequested();
         return Evaluate(index, candidate.Name, times.ToArray(), headers.ToArray(), reason);
     }
-    internal async Task<Row[]> Run(Candidate[] candidates, int limit, CancellationToken ct)
+    internal async Task<Row[]> Run(Candidate[] candidates, int limit, CancellationToken ct, MoonTrial? moon=null)
+    {
+        if(moon==null)return await Batch(candidates,limit,ct,null,null).ConfigureAwait(false);
+        var results=new List<Row>();
+        foreach(var server in moon.Servers){
+            ct.ThrowIfCancellationRequested();
+            if(!moon.CurrentSession)throw new InvalidOperationException();
+            var batch=await Batch(candidates,1,ct,moon,server).ConfigureAwait(false);
+            results.AddRange(batch.Select(row=>row with { Host=server.IdnHost }));
+        }
+        return results.ToArray();
+    }
+    private async Task<Row[]> Batch(Candidate[] candidates,int limit,CancellationToken ct,MoonTrial? moon,Uri? server)
     {
         var rows = new Row[candidates.Length];
         var options = new ParallelOptions { MaxDegreeOfParallelism = 2, CancellationToken = ct };
         await Parallel.ForEachAsync(Enumerable.Range(0, candidates.Length), options, async (i, token) =>
         {
-            rows[i] = await Measure(i, candidates[i], token).ConfigureAwait(false);
+            rows[i] = await Measure(i, candidates[i], token,moon,server).ConfigureAwait(false);
             Interlocked.Increment(ref completed);
         }).ConfigureAwait(false);
         ct.ThrowIfCancellationRequested();

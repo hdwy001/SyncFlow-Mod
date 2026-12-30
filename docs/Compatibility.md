@@ -1,4 +1,4 @@
-# SyncFlow-Mod 0.5.0 技术说明
+# SyncFlow-Mod 0.8.0 技术说明
 
 安装与状态判读见同目录的使用说明.txt。docs/SyncFlow-Design.zh-CN.md 记录 0.1 的历史范围。
 
@@ -14,17 +14,17 @@ LightlessBridge.cs 通过反射从宿主取得 FileTransferOrchestrator 单例�
 
 订阅节点会将带方括号的 IPv6 主机名标准化，保留 ip-version 选项。出站组件通过 Go 系统解析路径支持 A / AAAA 和本机 hosts，目标域名交给代理时由代理决定实际出口。IPv6 字面量通过 DstIP 传递。手填 HTTP、SOCKS5 和直连使用 .NET 自身的网络栈。IPv6 节点并不保证最终 CDN 也是 IPv6，地址族、连通性与时延取决于本机和服务端。
 
-自动选路以通过过滤的文件请求 IdnHost 为键，忽略结尾的点和大小写。每轮最多记录 64 个主机。满表时淘汰最久未使用且空闲、未手动指定策略的主机。没有可淘汰项时新主机交给原版。表内没有路径、查询参数或响应正文，主机和策略不写入配置。WebUI 只允许调整当前一轮中已观察到的主机和已有线路。
+MoonTrial.cs 从当前 DownloadCatalog.Servers 读取服务器列表，按 IdnHost 去重。使用月海的 SendRequestAsync 创建原生测速 GET。只有指定异步调用中目的地址与当前目录的 speedtest/run 完全一致时才送入候选线路。不同目的地址、重定向、非预期响应、过短样本和中途换会话的结果均不采用。其余并发请求走原处理器。测速结束后恢复引用，再安装按主机固定的下载分流。没有从磁盘读取账号信息，也不存储原生测量请求的认证头。
 
-HostRouting.cs 首先用正常任务分散采样，间隔到期后在空闲线路上用新任务更新。对完整响应的头部等待时长和每 MiB 耗时分别做指数平滑，新值权重 35%。后者只计至少 64 KiB 的响应，包含消费者读取时间，可能受到客户端限速等影响。缺少吞吐数据时取有记录线路的平均耗时。按估计传输 1 MiB 的耗时排序，实际分配时乘以该线路当前任务数加一，跳过比最空闲线路多两个及以上任务的线路。预计最快不含负载，全部线路有样本后才显示。固定选择优先于自动分配。使用原版的主机不积累样本。关闭自动选路时按未结束请求数分配，持平时轮流选择。
+HostRouting.cs 每轮最多记录 64 个主机，择优表保存各主机的固定首选、测速延迟与吞吐量。域名比较忽略大小写。实际文件只更新流量与任务统计，不产生新测速样本。未测通主机使用原路径。手动分流按忙闲分配。配置不持久化主机映射、下载地址或测速样本。
 
 ParallelFiles.cs 负责统计。在响应体结束或被释放时才交还占用。已建立的连接不做迁移，分流入口异常时新请求走原处理器。直链出口的 HTTP 版本最高 2，支持退到 1.1。原路径保留原有版本策略。若运营方把签名与出口 IP 绑定，可能出现 403 并退回原版。
 
 FilePipe.cs 与 engine/filepipe.go 通过单次连接专用的匿名管道连接订阅节点。仅转发 HTTPS 握手和密文。每个连接先校验随包工具摘要。传给本地组件的是内存中的订阅、选中序号及目标主机，不包含文件 URL 或账号认证头。手填和直连走独立 .NET 处理器。出站工具不监听端口。用户开启 WebUI 后，插件会监听本机 IPv4 回环地址。较多节点或频繁建立新连接会增加处理器、内存、握手开销，首次建议两节点。关闭后在途任务可以完成，未结束前不会再次开启。
 
-## 核查范围
+## 核查范围（历史版本记录见下，本次结果见 verification.txt）
 
-- tests/AdaptiveChecks.cs 使用模拟时钟，检查两组同响应时间、不同速率的下载，以及取消、重新学习、过期、固定和容量上限。integration/loop.py 在 IPv4 的 HTTP 与 SOCKS5 组合下增加两组域名，分别对两条线路施加相反的 500 ms 连接延迟，验证按主机选路及正文完整性。
+- tests/AdaptiveChecks.cs 检查固定映射、时间推进、手动指定与未测主机回退。tests/MoonChecks.cs 和 tests/moon_loop.py 检查按主机独立测速与选择。tests/IPv6Import.cs 和 tests/loopback.py 使用本地 IPv6 TLS 订阅源验证导入。
 
 - 宿主依赖为国服和国际服 API 15.0.5.0。LightlessSync.dll 3.3.3.7 测试构建 SHA-256 为 127f9a97bb6db5a96305e9a0be14919763ac42b9d009731624a220c85492b010，3.3.3.0 稳定构建为 cadefc79566b59cd94ed164bc11de94a7f47bb74599a983703548d0519fa23bb。
 - [原版源码 3.3.3.0](https://git.lightless-sync.org/Lightless-Sync/LightlessClient/archive/3.3.3.0.zip) 中 WebAPI/Files/FileDownloadManager.cs 的文件请求分支和 WebAPI/Files/FileTransferOrchestrator.cs 的 SendRequestInternalAsync 是稳定版的判定依据。另检查了测试分支的 FileDownloadManager.Response.cs 和 FileTransferOrchestrator.cs。仓库、游戏文件和第三方 DLL 没有做磁盘写入修改。
